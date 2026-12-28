@@ -67,44 +67,12 @@ button {
   justify-content: center;
   flex-direction: column;
   gap: calc(var(--size) * 2);
-  transform: translateY(calc(-2dvh - 22px - var(--size)));
+  transform: translateY(-2dvh);
   transition: 0.45s;
 }
-#title {
-  font-size: clamp(12px, 1.24vw, 20px);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-shadow: 0 2px 6px #00048a;
-}
-.eq {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  height: 20px;
-}
-.eq b {
-  background: var(--accent);
-  width: 3px;
-  height: 100%;
-  animation: eq 0.85s alternate infinite ease-in-out;
-}
-.eq b:nth-child(2) {
-  animation-delay: -0.45s;
-}
-.eq b:nth-child(3) {
-  animation-delay: -0.7s;
-}
-.eq b:nth-child(4) {
-  animation-delay: -0.2s;
-}
-.eq b:nth-child(5) {
-  animation-delay: -0.9s;
-}
-@keyframes eq {
-  to {
-    transform: scaleY(0.22);
-  }
+#chart-status {
+  position: absolute;
+  top: 28%;
 }
 #dance {
   position: relative;
@@ -141,8 +109,6 @@ button {
   transition-duration: 60ms;
 }
 #dance[aria-busy] { cursor: progress; filter: brightness(.88); }
-#title { min-height: 44px; padding: 0 10px; }
-#title:hover { color: var(--accent); }
 h1,h2 {
   font-family: Orbitron, sans-serif;
   font-weight: 900;
@@ -730,10 +696,6 @@ object {
   border-radius: 28px;
   background: #070876ad;
 }
-#title {
-  max-width: 90vw;
-  text-align: center;
-}
 @media (max-aspect-ratio: 1/1) {
   [data-page="menu"] #board:before {
     width: 74vw;
@@ -795,7 +757,7 @@ object {
   }
 }
 
-#title, #skip, #again, #back, #hud, small, kbd, output {
+#skip, #again, #back, #hud, small, kbd, output {
   font-family: "Chakra Petch", sans-serif;
   letter-spacing: -.045em;
 }
@@ -808,8 +770,6 @@ em, h3 { font-weight: 700; letter-spacing: -.035em; }
 #summary { font-size: clamp(10px, 1vw, 15px); white-space:normal; }
 @media (max-width: 480px) {
   #end { width: 96vw; }
-  #title { max-width: 96vw; gap: 7px; }
-  #track { max-width: 80vw; }
   #hud { gap: 15px; font-size: 11px; }
   #tune { max-width: 92vw; }
   #pause { right: 62px; }
@@ -824,12 +784,11 @@ em, h3 { font-weight: 700; letter-spacing: -.035em; }
 #judge[data-rating="Miss"] { color: #ff8ab7; }
 #judge[data-rating="Good"] { color: #99faff; }
 #hud b { letter-spacing: .015em; text-shadow: 2px 3px #11086d; }
-#title, #skip, #again, #back, #demo, em, h3, small, footer, #hud, kbd {
+#skip, #again, #back, #demo, em, h3, small, footer, #hud, kbd {
   font-weight: 700;
   font-style: italic;
   letter-spacing: .01em;
 }
-#title { font-size: clamp(14px, 1.5vw, 24px); }
 #skip, #again, #back { font-size: clamp(16px,1.3vw,22px); }
 #hud b {font-style:normal}
 #hud, small { text-transform:uppercase; letter-spacing:.1em; }

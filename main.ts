@@ -7,10 +7,8 @@ import "./style.css";
 import { levels as catalog, loadPublishedCharts } from "./levels";
 import order from "./level-order.json";
 import {picker} from "./picker";
-import featuredSong from "./featured-song.json";
 import { Music, Round, fitsClip, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
-import { renderTrackAbout } from "./track-info";
 const el = (id: string) => document.getElementById(id)!;
 const body = document.body,
   dialog = document.querySelector("dialog")!,
@@ -93,12 +91,12 @@ function waitForCharts(resume: () => void) {
   if (chartsReady) return false;
   const pending = seq;
   el("dance").setAttribute("aria-busy", "true");
-  el("track").textContent = "Loading charts…";
+  el("chart-status").textContent = "Loading charts…";
   if (state() === "menu") el("again").textContent = "Loading…";
   void chartLoad.then(() => {
     if (pending !== seq) return;
     el("dance").removeAttribute("aria-busy");
-    el("track").textContent = "About this track";
+    el("chart-status").textContent = "";
     if (state() === "menu") el("again").textContent = "Play again";
     if (!dialog.open) resume();
   });
@@ -119,7 +117,6 @@ function dance() {
 }
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
-el("track").textContent = "About this track";
 if (!testing) music.preload(song.audio);
 else {
   el("skip").textContent = "Back to editor";
@@ -132,13 +129,6 @@ else {
   });
 }
 
-el("title").onclick = () => {
-  if (el("dance").hasAttribute("aria-busy")) return;
-  renderTrackAbout(article, featuredSong, featuredSong);
-  dialog.setAttribute("aria-label", "About " + featuredSong.title);
-  dialog.showModal();
-  dialog.scrollTop = 0;
-};
 function setPaused(next: boolean) {
   if (!active || paused === next) return;
   paused = next;
