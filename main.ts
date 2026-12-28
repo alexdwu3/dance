@@ -249,7 +249,7 @@ function burst(target: HTMLElement, perfect: boolean) {
   const ring = document.createElement("i");
   ring.className = "burst";
   target.append(ring);
-  ring.animate([{scale: ".48", opacity: 1}, {scale: "1.55", opacity: 0}],
+  ring.animate([{scale: ".48", opacity: .55}, {scale: "1.55", opacity: 0}],
     {duration: 330, easing: "ease-out"}).onfinish = () => ring.remove();
   if (!perfect) return;
   for (let k = 0; k < 8; k++) {
@@ -258,7 +258,7 @@ function burst(target: HTMLElement, perfect: boolean) {
     const axis = "rotate(" + (k * 45 + 18) + "deg)";
     target.append(spark);
     spark.animate([
-      {transform: axis + " translateY(-150%)", opacity: 1},
+      {transform: axis + " translateY(-150%)", opacity: .7},
       {transform: axis + " translateY(" + (k % 2 ? -540 : -710) + "%) scale(.2)", opacity: 0}
     ], {duration: 370, easing: "ease-out"}).onfinish = () => spark.remove();
   }
@@ -276,9 +276,8 @@ function press(i: number) {
       .animate(
         [
           {
-            scale: ".85",
-            filter: word ? "brightness(1.55) drop-shadow(0 0 16px #ff38b6)" : "brightness(.76)",
-
+            scale: ".93",
+            filter: word ? "brightness(1.09)" : "brightness(.9)",
           },
           { scale: "1" },
         ],

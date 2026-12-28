@@ -308,19 +308,18 @@ em {
 .note {
   z-index: 3;
   pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px #110d4dcc);
 }
+/* A broad satin highlight keeps the silhouette readable as it moves. */
 .note::before {
   content: "";
   position: absolute;
-  inset: 16%;
+  inset: 17%;
   rotate: var(--rot);
-  background: center/contain no-repeat url("./note.webp");
-  filter: drop-shadow(0 2px 2px #040434cf) drop-shadow(0 0 4px #ff429670);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .note::before {
-    scale: calc(.82 + .18 * min(1, var(--p)));
-  }
+  mask: center/contain no-repeat url("./note.webp");
+  background:
+    linear-gradient(145deg, #ffe1d8d9, #ffa4add9 48%, #e9799ed9),
+    center/contain no-repeat url("./note.webp");
 }
 .burst,.spark {
   position:absolute;
