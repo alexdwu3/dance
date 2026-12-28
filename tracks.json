@@ -1,1 +1,72 @@
-[null, null, null, null, null, null, null, null, null, null]
+[
+  {
+    "title": "Mosquito",
+    "artist": "PinkPantheress",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b5/42/43/b5424312-c013-0818-6911-3e32fafd7908/mzaf_5074492726723849051.plus.aac.p.m4a",
+    "bpm": 160.5,
+    "offset": 0.26
+  },
+  {
+    "title": "Music and Me",
+    "artist": "fakemink",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/fd/b5/79fdb56b-0bcc-e6be-2aa5-def5ad1cad17/mzaf_8611436634746001668.plus.aac.p.m4a",
+    "bpm": 93.1,
+    "offset": 0.06
+  },
+  {
+    "title": "claws",
+    "artist": "Charli xcx",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/43/ce/0543ce49-4795-3676-560d-aa65e3919f45/mzaf_4921457779331150961.plus.aac.p.m4a",
+    "bpm": 135.1,
+    "offset": 0.31
+  },
+  {
+    "title": "Bizarre Love Triangle (Extended Dance Mix)",
+    "artist": "New Order",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/51/db/7b51db61-9160-1698-162d-bd8bfe21f0e3/mzaf_4684556674124867470.plus.aac.p.m4a",
+    "bpm": 118.4,
+    "offset": 0.12
+  },
+  {
+    "title": "Under Your Spell",
+    "artist": "Snow Strippers",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1d/b6/ee/1db6ee31-18be-f0fc-68f7-266e702c98d4/mzaf_11486619671889444018.plus.aac.p.m4a",
+    "bpm": 145,
+    "offset": 0.03
+  },
+  {
+    "title": "Love$ick",
+    "artist": "Mura Masa feat. A$AP Rocky",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/e6/e5/81e6e55c-7906-9f2d-3611-c6c4dbc60d97/mzaf_11438874730074120934.plus.aac.p.m4a",
+    "bpm": 178,
+    "offset": 0.04
+  },
+  {
+    "title": "Lovefield",
+    "artist": "underscores",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/ab/c9/6dabc9d3-c1b7-c908-6e1c-c2c87d3aa682/mzaf_7206255760586691673.plus.aac.p.m4a",
+    "bpm": 142,
+    "offset": 0.27
+  },
+  {
+    "title": "Nothing Baby",
+    "artist": "Magdalena Bay",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/eb/91/70eb911d-0062-9f09-50ee-c01cd906ab79/mzaf_10926801447580512412.plus.aac.p.m4a",
+    "bpm": 133,
+    "offset": 0.05
+  },
+  {
+    "title": "perfect",
+    "artist": "capoxxo",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/2e/cb/08/2ecb0894-4537-815d-4b0c-47d05d5d51b6/mzaf_4286403565411334253.plus.aac.p.m4a",
+    "bpm": 160.9,
+    "offset": 0.26
+  },
+  {
+    "title": "Underground",
+    "artist": "f5ve",
+    "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/32/08/c3/3208c3f5-188c-7415-0fa3-a9ec851b81d5/mzaf_1215376650040959176.plus.aac.p.m4a",
+    "bpm": 177,
+    "offset": 0.09
+  }
+]
