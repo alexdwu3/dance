@@ -310,39 +310,51 @@ export function fromChart(
   return { title, artist, bpm, offset, duration, audio, notes };
 }
 
-export const counts = [17,26,34,42,50,58,65,72,78,84];
-export const chordCounts = [0,0,2,4,6,8,11,14,17,20];
-// Level 1 keeps the original 1.22s travel. Later levels speed up faster and
-// level 10 finishes well below the old 0.932s approach.
-export const approachTimes = [1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60];
-export function approachSeconds(level: number) {
-  return approachTimes[level] ?? approachTimes[0];
+// Playable travel time for every chart. Slot order no longer speeds notes up.
+export const approachTimes = [1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22];
+export function approachSeconds(_level: number) {
+  return 1.22;
 }
 type Track = Pick<Song,"title"|"artist"|"audio"|"bpm"|"offset">;
-function claimSlot(slot: number, used: Set<number>, maxSlot: number) {
-  if (!used.has(slot)) return slot;
-  for (let d = 1; d <= maxSlot; d++) {
-    if (slot + d <= maxSlot && !used.has(slot + d)) return slot + d;
-    if (slot - d >= 0 && !used.has(slot - d)) return slot - d;
-  }
-  throw Error("Chart grid is too small");
+// Charts follow each song's whole-beat accents. Slot order is not a difficulty target.
+const songCharts: Record<string, Song["notes"]> = {
+  "Confusion (Pump Panel Reconstruction Mix)": [[4,"D"],[6,"R"],[8,"D"],[9,"U"],[10,"R"],[11,"L"],[12,"D"],[14,"R"],[15,"L"],[16,"D"],[18,"R"],[20,"D"],[22,"R"],[24,"D"],[26,"R"],[27,"L"],[28,"D"],[29,"U"],[30,"RL"],[32,"D"],[34,"R"],[36,"D"],[38,"R"],[40,"D"],[42,"R"],[44,"D"]],
+  "Music and Me": [[3,"L"],[4,"D"],[5,"U"],[7,"L"],[8,"D"],[9,"U"],[11,"L"],[12,"D"],[13,"U"],[15,"L"],[16,"D"],[17,"UD"],[19,"L"],[20,"D"],[21,"U"],[23,"L"],[24,"DU"],[25,"U"],[27,"L"],[28,"D"],[29,"U"],[31,"L"],[32,"D"],[33,"U"],[35,"L"],[36,"D"],[37,"U"],[39,"L"],[40,"D"],[41,"U"],[43,"L"],[44,"D"]],
+  "claws": [[5,"U"],[7,"L"],[8,"D"],[9,"U"],[13,"D"],[17,"U"],[21,"D"],[24,"L"],[25,"U"],[29,"D"],[32,"L"],[33,"U"],[34,"R"],[36,"DU"],[37,"U"],[38,"R"],[39,"L"],[40,"D"],[41,"U"],[42,"R"],[44,"D"],[46,"R"],[47,"L"],[48,"D"],[49,"U"],[50,"R"],[52,"D"],[53,"U"],[54,"R"],[55,"L"],[56,"D"],[57,"U"],[58,"RL"],[60,"D"],[62,"R"],[63,"L"]],
+  "On Your Mind": [[4,"D"],[5,"U"],[8,"D"],[9,"U"],[10,"R"],[12,"D"],[13,"U"],[15,"L"],[17,"U"],[18,"R"],[20,"D"],[21,"U"],[22,"R"],[24,"D"],[25,"U"],[26,"R"],[28,"D"],[29,"U"],[31,"L"],[33,"U"],[34,"R"],[35,"L"],[37,"U"],[38,"R"],[39,"L"],[40,"D"],[41,"U"],[43,"LR"],[44,"D"],[45,"U"],[46,"R"],[47,"L"],[49,"U"],[51,"L"],[53,"U"],[54,"R"],[55,"L"],[56,"D"],[57,"U"],[58,"R"],[59,"L"],[61,"U"],[62,"R"],[63,"L"],[65,"UD"],[66,"R"],[67,"L"]],
+  "Under Your Spell": [[4,"D"],[7,"L"],[8,"D"],[11,"L"],[12,"D"],[15,"L"],[16,"D"],[19,"L"],[20,"D"],[23,"L"],[24,"D"],[27,"L"],[28,"D"],[31,"L"],[32,"DU"],[33,"U"],[35,"L"],[36,"D"],[39,"L"],[40,"D"],[43,"L"],[44,"D"],[47,"L"],[48,"D"],[51,"L"],[52,"D"],[55,"L"],[56,"D"],[59,"L"],[60,"DU"],[63,"L"],[64,"D"],[65,"U"],[67,"L"],[68,"D"]],
+  "Love$ick": [[7,"L"],[11,"R"],[15,"L"],[19,"R"],[23,"L"],[27,"R"],[31,"L"],[33,"U"],[35,"L"],[36,"DU"],[37,"U"],[39,"L"],[40,"D"],[41,"U"],[42,"R"],[43,"L"],[44,"D"],[46,"R"],[47,"L"],[48,"D"],[49,"U"],[50,"RL"],[51,"L"],[52,"D"],[53,"U"],[55,"L"],[56,"D"],[57,"U"],[58,"R"],[59,"L"],[60,"D"],[62,"R"],[63,"L"],[64,"D"],[65,"U"],[66,"R"],[67,"L"],[68,"D"],[69,"U"],[71,"L"],[72,"D"],[73,"U"],[74,"R"],[75,"L"],[76,"D"],[78,"R"],[79,"L"],[80,"D"],[81,"U"],[83,"L"],[84,"D"]],
+  "Lovefield": [[5,"U"],[10,"R"],[13,"UD"],[15,"L"],[17,"U"],[21,"D"],[22,"R"],[25,"U"],[29,"UD"],[31,"L"],[32,"D"],[33,"U"],[37,"D"],[42,"R"],[43,"L"],[45,"U"],[47,"L"],[49,"U"],[53,"U"],[57,"D"],[58,"R"],[61,"U"],[65,"D"],[66,"R"]],
+  "Nothing Baby": [[4,"D"],[5,"U"],[6,"R"],[7,"L"],[8,"D"],[10,"R"],[12,"DU"],[14,"R"],[15,"L"],[16,"D"],[18,"R"],[20,"D"],[21,"U"],[22,"RL"],[24,"D"],[26,"R"],[28,"D"],[29,"U"],[30,"R"],[32,"D"],[34,"R"],[36,"D"],[38,"R"],[40,"D"],[42,"R"],[44,"D"],[46,"R"],[48,"D"],[50,"R"],[52,"D"],[54,"R"],[56,"D"],[58,"R"],[60,"D"],[62,"R"]],
+  "Underground": [[6,"R"],[8,"D"],[10,"R"],[12,"D"],[13,"U"],[14,"RL"],[16,"D"],[18,"R"],[20,"D"],[22,"R"],[24,"D"],[26,"R"],[28,"D"],[29,"U"],[30,"RL"],[32,"D"],[34,"R"],[36,"D"],[37,"U"],[38,"R"],[40,"D"],[42,"R"],[44,"D"],[50,"R"],[54,"U"],[56,"D"],[60,"L"],[63,"R"],[64,"D"],[65,"U"],[68,"D"],[69,"U"],[70,"R"],[72,"D"],[74,"R"],[76,"D"],[77,"U"],[78,"R"],[80,"D"],[84,"L"]],
+  "perfect": [[4,"D"],[5,"U"],[6,"R"],[7,"L"],[8,"D"],[10,"R"],[12,"D"],[14,"R"],[16,"D"],[18,"R"],[20,"D"],[22,"R"],[24,"D"],[25,"U"],[26,"R"],[28,"D"],[30,"R"],[32,"D"],[34,"R"],[38,"U"],[40,"DU"],[42,"R"],[44,"D"],[46,"R"],[48,"D"],[50,"R"],[52,"D"],[54,"R"],[56,"D"],[58,"R"],[60,"D"],[62,"R"],[64,"D"],[66,"R"],[68,"D"],[70,"RL"],[72,"D"],[74,"R"]],
+};
+function noteTime(beat: number, bpm: number, offset: number) {
+  return offset + beat * 60 / bpm;
 }
-function placeSlots(attacks: number, maxSlot: number) {
-  const used = new Set<number>();
-  const slots: number[] = [];
-  for (let j = 0; j < attacks; j++) {
-    const slot = claimSlot(Math.round(j * maxSlot / Math.max(1, attacks - 1)), used, maxSlot);
-    used.add(slot);
-    slots.push(slot);
-  }
-  slots.sort((a, b) => a - b);
-  return slots;
+function inChartWindow(beat: number, bpm: number, offset: number, duration: number) {
+  const t = noteTime(beat, bpm, offset);
+  return t >= 1 && t <= duration - 0.4;
+}
+function fallbackChart(bpm: number, offset: number, duration: number): Song["notes"] {
+  const first = Math.ceil((1.65-offset)*bpm/60);
+  const last = Math.floor((duration-0.4-offset)*bpm/60);
+  const step = bpm >= 120 ? 2 : 1;
+  const phrase = "LRUD";
+  const notes: Song["notes"] = [];
+  for (let beat = first, i = 0; beat <= last; beat += step, i++)
+    notes.push([beat, phrase[i % phrase.length]]);
+  if (notes.length && notes[notes.length-1][0] !== last)
+    notes.push([last, phrase[notes.length % phrase.length]]);
+  return notes;
 }
 export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
-  return counts.map((total,i) => {
+  return Array.from({length: 10}, (_, i) => {
     const track = tracks[i] ?? full;
     const {bpm,offset} = track;
     const notes: Song["notes"] = [];
+    // Level 1 stays 20 seconds. Levels 2-10 use 29 seconds of the ~30s preview.
+    const duration = i ? 29 : 20;
     if (!i && !tracks[i]) {
       // Retain the exact original easy chart, including the two quick pairs.
       let previous = -Infinity;
@@ -353,38 +365,15 @@ export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
         notes.push([beat,key[0]]);
         previous=t;
       }
-      if (notes.length===total) return {...full,duration:20,notes};
+      if (notes.length===17) return {...full,duration:20,notes};
       notes.length=0;
     }
     if (!(bpm>=90 && bpm<=180 && Number.isFinite(offset))) throw Error("Invalid track timing");
-    // Level 1 stays 20 seconds. Levels 2-10 use 29 seconds of the ~30s preview.
-    const duration = i ? 29 : 20;
-    // Every arrow stays on a whole beat. One attack per beat, including chords,
-    // is the fastest reliable on-beat chart. If a song lacks enough whole beats,
-    // drop attacks instead of placing half-beat or quarter-beat notes.
-    let chords = chordCounts[i];
-    let attacks = total-chords;
-    const first = Math.ceil((1.65-offset)*bpm/60);
-    const last = Math.floor((duration-0.4-offset)*bpm/60);
-    const span = last-first;
-    const available = span + 1;
-    if (attacks > available) attacks = available;
-    if (chords > attacks) chords = attacks;
-    const placed = placeSlots(attacks, span);
-    const phrase = "LRDURULDURLDLURD";
-    let previous="";
-    for(let j=0;j<attacks;j++){
-      const beat = first + placed[j];
-      let k=j+i;
-      while(previous.includes(phrase[k%phrase.length])) k++;
-      let key=phrase[k%phrase.length];
-      if(Math.floor((j+1)*chords/attacks)>Math.floor(j*chords/attacks)){
-        const opposite = "RLDU"["LRUD".indexOf(key)];
-        key += previous.includes(opposite) ? [..."LRUD"].find(c=>c!==key&&!previous.includes(c))! : opposite;
-      }
-      notes.push([beat,key]);
-      previous=key;
-    }
+    const designed = songCharts[track.title];
+    const source = designed ?? fallbackChart(bpm, offset, duration);
+    for (const [beat, key] of source)
+      if (inChartWindow(beat, bpm, offset, duration)) notes.push([beat, key]);
+    if (!notes.length) throw Error("Invalid chart");
     return {...track,notes,duration};
   });
 }
