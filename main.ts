@@ -4,6 +4,8 @@ import "@fontsource/chakra-petch/latin-700-italic.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
+import tracks from "./tracks.json";
+import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
 import { Music, Round, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
@@ -20,6 +22,7 @@ let round: Round,
   seq = 0,
   active = false,
   buffer: AudioBuffer | undefined,
+  bufferedUrl = "",
   judgement = 0;
 const state = () => body.dataset.page;
 function page(p: string) {
@@ -56,7 +59,7 @@ function openPage(i: number) {
   if (i === 2)
     el("demo").onclick = () => {
       dialog.close();
-      start();
+      selectLevel();
     };
 }
 el("back").onclick = () => dialog.close();
@@ -72,8 +75,9 @@ el("sound").onclick = () => {
     music.muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8M19 5q7 7 0 14",
   );
 };
-const levels = buildLevels(fromChart(featuredSong, featuredSong.audio.url));
+const levels = buildLevels(fromChart(featuredSong, featuredSong.audio.url), tracks);
 let level = 0;
+let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
 el("track").textContent = "tune: " + song.title + " — " + song.artist;
 music.preload(song.audio);
@@ -125,13 +129,23 @@ function finish(completed = false, error = false) {
       ? "↻  Try again"
       : `▶  Dance · Level ${level + 1}`;
   el("dance").removeAttribute("aria-busy");
+  if (!completed && !error) el("again").onclick = () => selectLevel();
+  else el("again").onclick = () => start(level);
+  lastScore = completed ? round.score : 0;
+  if (lastScore) selectLevel();
 }
 el("skip").onclick = () => finish();
 el("again").onclick = () => start(level);
-el("dance").onclick = () => start(0);
+function selectLevel() {
+  if(!active && !dialog.open && !el("dance").hasAttribute("aria-busy"))
+    picker(levels,level,start,lastScore,runId);
+}
+el("levels").onclick = el("dance").onclick = () => selectLevel();
 el("next").onclick = () => start((level + 1) % levels.length);
 async function start(index = 0) {
   if (active || el("dance").hasAttribute("aria-busy")) return;
+  runId = crypto.randomUUID();
+  lastScore = 0;
   level = index;
   song = levels[level];
   el("level").textContent = String(level + 1);
@@ -139,7 +153,7 @@ async function start(index = 0) {
   const id = ++seq;
   el("dance").setAttribute("aria-busy", "true");
   el("again").textContent = "Loading…";
-  const remote = !buffer && isRemoteAudio(song.audio);
+  const remote = isRemoteAudio(song.audio);
   const timer = setTimeout(() => {
     if (id === seq) finish(false, true);
   }, remote ? 15000 : 8500);
@@ -150,11 +164,14 @@ async function start(index = 0) {
     await music.activate();
     if (previewPlayback) await previewPlayback;
     else {
-      if (!buffer) {
+      if (!buffer || bufferedUrl!==song.audio) {
         if (!song.audio) throw Error();
-        buffer = await music.ctx!.decodeAudioData(
+        const decoded = await music.ctx!.decodeAudioData(
           await (await fetch("./" + song.audio)).arrayBuffer(),
         );
+        if (id!==seq) return;
+        buffer=decoded;
+        bufferedUrl=song.audio;
       }
       if (!(song.duration <= buffer.duration + 0.05)) throw Error();
     }
@@ -171,6 +188,7 @@ async function start(index = 0) {
     const notes = round.notes.map((n) => {
       const a = document.createElement("div");
       a.className = "note dir" + n.key;
+      a.innerHTML = '<svg viewBox="0 0 64 64"><path d="M29 7Q32 4 35 7L59 32Q62 36 57 37H43V54Q43 58 39 58H25Q21 58 21 54V37H7Q2 36 5 32Z"/></svg>';
       a.setAttribute("aria-hidden", "true");
       a.style.setProperty("--rot", angles[keys.indexOf(n.key)] + "deg");
       el("lanes").append(a);
@@ -195,11 +213,11 @@ async function start(index = 0) {
         ")";
       el("progress").style.width = Math.max(0, (100 * t) / song.duration) + "%";
       round.notes.forEach((n, i) => {
-        const p = 1 + (t - n.time) / 1.22,
+        const p = 1 + (t - n.time) / (1.22 - level*.032),
           a = notes[i];
         a.hidden = n.done || p < 0;
         if (!a.hidden) {
-          a.style.setProperty("--p", String(Math.min(1.09, p)));
+          a.style.setProperty("--p", String(.15 + .85*Math.min(1.1, p)));
           a.style.opacity = String(Math.min(1, p * 5));
         }
       });
@@ -303,6 +321,6 @@ window.addEventListener("keydown", (e) => {
     e.target === body &&
     !e.repeat
   )
-    start();
+    selectLevel();
 });
 import("./glints").catch(() => {});

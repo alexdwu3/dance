@@ -13,3 +13,16 @@ The ending fade starts after the last note’s hit window so that note can be he
 ## Listening note
 
 Click the track name to view the play count, listening window and album release date. Update `listening` and `albumReleaseDate` in `featured-song.json` with each refresh. The count and period come from the Last.fm snapshot in alexdwu3.github.io’s src/data/top-track.json. Dates use YYYY-MM-DD.
+
+
+## Ten 20-second levels
+
+Grok Bot can edit individual entries of tracks.json, ordered 1–10. A null uses the featured preview. Replace a slot with an object like the following, using a licensed, CORS-enabled HTTPS audio URL or a path relative to public/. Provide at least 20 seconds of playback. Use 90–180 BPM (double or halve the tempo when appropriate). Offset is the first downbeat in seconds from the start of the audio.
+
+    {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
+
+The generator places arrows on the beat grid. The default first level retains its original chart. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
+
+## Global scores
+
+picker.ts uses https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=1 (levels 1–10). GET returns up to five results. POST uses a text/plain JSON body with initials (three uppercase letters), points and run (UUID). Rankings sort by score then earliest submission. Scores are self-reported. The separate hosted worker checks achievable point totals and trims to five atomically. Update its limits if arrow counts or scoring change. The leaderboard is optional during play.

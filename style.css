@@ -310,17 +310,6 @@ em {
   pointer-events: none;
   filter: drop-shadow(0 1px 1.5px #110d4dcc);
 }
-/* A broad satin highlight keeps the silhouette readable as it moves. */
-.note::before {
-  content: "";
-  position: absolute;
-  inset: 17%;
-  rotate: var(--rot);
-  mask: center/contain no-repeat url("./note.webp");
-  background:
-    linear-gradient(145deg, #ffe1d8d9, #ffa4add9 48%, #e9799ed9),
-    center/contain no-repeat url("./note.webp");
-}
 .burst,.spark {
   position:absolute;
   pointer-events:none;
@@ -796,7 +785,7 @@ article { font-weight:500; }
 }
 #summary:empty { display:none; }
 .actions { display:flex; gap:clamp(8px, 1.3vw, 18px); }
-.actions :is(#again, #next) {
+.actions :is(#levels, #again, #next) {
   padding: 0 clamp(14px, 2.2vw, 34px);
   min-height: clamp(46px, 6.4dvh, 62px);
   font: italic 700 clamp(17px, 1.65vw, 23px) "Chakra Petch", sans-serif;
@@ -830,4 +819,58 @@ article { font-weight:500; }
   #hud { gap: 12px; }
   #hud b { font-size: 30px; }
   #summary:not(:empty) { font-size: 11px; padding: 4px 7px; }
+}
+
+.note svg {
+  position:absolute;
+  inset:20%;
+  width:60%;
+  rotate:var(--rot);
+  fill:#ffb098;
+  stroke:#301650;
+  stroke-width:3;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 2px #8b436a);
+}
+[data-page="play"] .disc { opacity:.65; filter:none; }
+dialog.picker {
+  width:min(570px,95vw);
+  padding:0 clamp(18px,5vw,40px) 24px;
+  border:1px solid #8aabff77;
+  background:linear-gradient(155deg,#1628b2,#060950 75%);
+}
+.picker #back { position:static; background:none; padding:14px 0 5px; }
+.picker h2 { font:italic 700 clamp(34px,7vw,54px)/1 "Chakra Petch"; margin:6px 0 18px; }
+.choices {display:grid; grid-template-columns:repeat(5,1fr); gap:7px;}
+.choices button,.launch,.picker form button {
+  font:900 clamp(16px,4vw,21px) Orbitron,sans-serif;
+  min-height:46px;
+  border-radius:12px;
+  background:#070d6099;
+  border:1px solid #a4beff80;
+}
+.choices button:hover {border-color:white}
+.choices [aria-pressed=true],.launch,.picker form button {
+  background:linear-gradient(#eeffff,#73edff);
+  color:#070958;
+  box-shadow:0 3px #297ed0;
+}
+.selection,.picker form { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:18px 0; }
+.tune {font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.tune div {font-size:13px;color:var(--accent);letter-spacing:.08em;margin-top:6px;}
+.launch,.picker form button {font:italic 700 19px "Chakra Petch"; white-space:nowrap;padding:0 18px;border-radius:32px}
+.rank {background:#03053577;border-radius:16px;padding:14px 18px;font-size:16px;min-height:222px}
+.rank h3 {color:var(--accent);font-size:18px;margin-bottom:8px}
+.standing {display:grid;grid-template-columns:48px 1fr auto;padding:3px 0;border-top:1px solid #ffffff26;font-variant-numeric:tabular-nums}
+.standing span:first-child {opacity:.65}
+.standing span:nth-child(2) {letter-spacing:.18em}
+.mine {color:#ffb098}
+.picker form {margin:6px 0 12px;flex-wrap:wrap}
+.picker input {font:bold 18px monospace;letter-spacing:.12em;width:74px;text-align:center;border:0;border-radius:6px;padding:8px;margin-left:4px}
+.picker form button {min-height:36px;font-size:16px}
+@media(max-width:520px){
+  .actions :is(#again,#next,#levels){font-size:14px; padding:0 10px}
+  .rank {padding:12px}
+  .picker form {font-size:14px}
+  .launch {padding:0 12px}
 }

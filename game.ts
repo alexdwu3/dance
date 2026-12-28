@@ -214,52 +214,48 @@ export function fromChart(
   return { title, artist, bpm, offset, duration, audio, notes };
 }
 
-// Higher levels use their own opening phrase, then rejoin the existing chart.
-// Count backwards from the first main-section beat so the join stays in time.
-function withOpening(song: Song, pattern: string[]): Song {
-  const tail = song.notes.filter(([beat]) => song.offset + beat * 60 / song.bpm >= 10);
-  if (!tail.length) return song;
-  const endBeat = Math.ceil((10 - song.offset) * song.bpm / 60 - 1e-8);
-  const notes: Song["notes"] = [];
-  for (const [i, keys] of pattern.entries()) {
-    const beat = endBeat - pattern.length + i;
-    if (keys && song.offset + beat * 60 / song.bpm >= 1.8) notes.push([beat, keys]);
-  }
-  return { ...song, notes: [...notes, ...tail] };
-}
-
-export function buildLevels(full: Song): Song[] {
-  function singles(seconds: number, easy: boolean): Song {
-    const duration = Math.min(seconds, full.duration);
+export const counts = [17,21,25,29,33,37,41,46,51,56];
+type Track = Pick<Song,"title"|"artist"|"audio"|"bpm"|"offset">;
+export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
+  return counts.map((total,i) => {
+    const track = tracks[i] ?? full;
+    const {bpm,offset} = track;
     const notes: Song["notes"] = [];
-    let previous = -Infinity;
-    let lastGap = Infinity;
-    for (const [beat, keys] of full.notes) {
-      const t = full.offset + beat * 60 / full.bpm;
-      if (t > duration - .4) break;
-      const gap = t - previous;
-      if (gap < .47) continue;
-      if (t >= 10) {
-        // Rest after each quick pair. Vary the easy spacing to avoid alternating
-        // between the same two directions on repeating four-note patterns.
-        const minimum = easy ? (notes.length % 4 === 2 ? 1.45 : .95)
-                             : (lastGap < .95 ? .95 : .47);
-        if (gap < minimum) continue;
+    if (!i && !tracks[i]) {
+      // Retain the exact original easy chart, including the two quick pairs.
+      let previous = -Infinity;
+      for (const [beat,key] of full.notes) {
+        const t = offset + beat * 60 / bpm;
+        if (t > 19.6) break;
+        if (t-previous < (t<10 ? .47 : notes.length%4===2 ? 1.45 : .95)) continue;
+        notes.push([beat,key[0]]);
+        previous=t;
       }
-      notes.push([beat, keys[0]]);
-      lastGap = gap;
-      previous = t;
+      if (notes.length===total) return {...full,duration:20,notes};
+      notes.length=0;
     }
-    return { ...full, notes, duration };
-  }
-  // Each entry is one beat. Empty entries give a rest between pairs.
-  const medium = withOpening(singles(25, false), [
-    "D", "R", "", "U", "L", "", "D", "R",
-    "", "D", "U", "", "L", "R", "", "U",
-  ]);
-  const hard = withOpening(full, [
-    "L", "R", "D", "U", "LR", "D", "L", "R",
-    "U", "D", "R", "L", "DU", "R", "D", "U",
-  ]);
-  return [singles(20, true), medium, hard];
+    if (!(bpm>=90 && bpm<=180 && Number.isFinite(offset))) throw Error("Invalid track timing");
+    // Spread attacks over whole beats, filling offbeats only as needed.
+    const chords = [0,0,0,0,0,2,4,6,8,10][i];
+    const attacks = total-chords;
+    const first = Math.ceil((1.65-offset)*bpm/60);
+    const last = Math.floor((19.6-offset)*bpm/60);
+    const span = last-first;
+    const phrase = "LRDURULDURLDLURD";
+    let previous="";
+    for(let j=0;j<attacks;j++){
+      const pos = j*span/(attacks-1);
+      const beat = first + (span>=attacks-1 ? Math.round(pos) : Math.round(pos*2)/2);
+      let k=j+i;
+      while(previous.includes(phrase[k%phrase.length])) k++;
+      let key=phrase[k%phrase.length];
+      if(Math.floor((j+1)*chords/attacks)>Math.floor(j*chords/attacks)){
+        const opposite = "RLDU"["LRUD".indexOf(key)];
+        key += previous.includes(opposite) ? [..."LRUD"].find(c=>c!==key&&!previous.includes(c))! : opposite;
+      }
+      notes.push([beat,key]);
+      previous=key;
+    }
+    return {...track,notes,duration:20};
+  });
 }

@@ -62,33 +62,17 @@ console.log(
 );
 
 import {buildLevels} from "./game.ts";
-const levels = buildLevels(preview);
-assert.deepEqual(levels.map(l=>l.duration),[20,25,preview.duration]);
-const [easy, medium, hard] = levels.map(l => new Round(l).notes);
-const original = new Round(preview).notes;
-const opening = notes => notes.filter(n => n.time < 10);
-const rest = notes => notes.filter(n => n.time >= 10);
-assert.deepEqual(opening(easy), opening(original));
-assert.deepEqual(rest(hard), rest(original));
-assert.deepEqual([easy, medium, hard].map(n => opening(n).length), [8, 11, 18]);
-assert.deepEqual([easy, medium, hard].map(n => n.length), [17, 30, 58]);
-for (const notes of [medium, hard]) {
-  assert.equal(notes[0].time, 2.028);
-  assert.equal(notes[1].time, 2.528);
-  for (const note of opening(notes)) {
-    const beat = (note.time - preview.offset) * preview.bpm / 60;
-    assert.ok(Math.abs(beat - Math.round(beat)) < 1e-8);
+import tracks from "./tracks.json" with {type:"json"};
+assert.equal(tracks.length,10);
+for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...preview,bpm}))]){
+  const levels=buildLevels(preview,slots);
+  assert.deepEqual(levels.map(l=>new Round(l).notes.length),[17,21,25,29,33,37,41,46,51,56]);
+  for(const l of levels){
+    assert.equal(l.duration,20);
+    const r=new Round(l);
+    for(const {time,key} of r.notes) assert.equal(r.hit(key,time),"Perfect");
+    assert.equal(r.score,r.notes.length*1000);
   }
 }
-assert.equal(new Set(opening(hard).map(n => n.time)).size, 16);
-for (const [i, notes] of [easy, medium].entries()) {
-  assert.ok(notes.at(-1).time < levels[i].duration - HIT_WINDOW);
-  assert.equal(new Set(notes.map(n=>n.time)).size,notes.length);
-  for (const [j,n] of notes.entries()) {
-    if (i === 0 || n.time >= 10)
-      assert.ok(original.some(o=>o.time === n.time && o.key === n.key));
-    if (n.time>=10 && i===0) assert.ok(n.time-notes[j-1].time>=.95);
-    if (j>=2 && i===1) assert.ok(n.time-notes[j-2].time>=1.45);
-  }
-}
-console.log("Level note counts",easy.length,medium.length,hard.length);
+assert.deepEqual(buildLevels(preview)[0].notes.map(([b,k])=>Math.round(b)+k),
+  "6D 8L 11R 13D 15L 17R 18D 19U 21R 23U 26D 28L 30D 32L 35D 37D 39L".split(" "));
