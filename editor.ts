@@ -550,7 +550,8 @@ async function loadAudio(replacement?: File, remove = false) {
     if (token !== loadToken) return;
     const decoded = await ctx.decodeAudioData(bytes);
     if (token !== loadToken) return;
-    if (decoded.duration + 0.05 < base.duration) throw new RangeError();
+    // Browser decode can report iTunes previews a little under 30 seconds.
+    if (decoded.duration + 0.15 < base.duration) throw new RangeError();
     let remembered = true;
     if (replacement)
       try {
