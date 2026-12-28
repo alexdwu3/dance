@@ -96,8 +96,11 @@ import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
 assert.equal(tracks[0].title, "Into the Groove");
 assert.equal(tracks[0].artist, "Madonna");
-assert.equal(tracks[1].title, "Love$ick");
-assert.equal(tracks[1].artist, "Mura Masa feat. A$AP Rocky");
+assert.equal(tracks[1].title, "10/10");
+assert.equal(tracks[1].artist, "Cobrah");
+assert.equal(tracks[1].bpm, 133);
+assert.equal(tracks[1].offset, 0.25);
+assert.match(tracks[1].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
 assert.equal(tracks[4].title, "Music and Me");
 assert.equal(tracks[4].artist, "fakemink");
 assert.equal(tracks[5].title, "Under Your Spell");
@@ -265,24 +268,17 @@ for (const [i, base] of designed.entries()){
     assert.equal(playClean(edited).score,new Round(edited).notes.length*1000);
   }
 }
-const lovesick = JSON.parse(readFileSync(new URL("./charts/level-2.json", import.meta.url), "utf8"));
-assert.equal(lovesick.level, 2);
-assert.equal(lovesick.title, "Love$ick");
-assert.equal(lovesick.artist, "Mura Masa feat. A$AP Rocky");
-assert.equal(lovesick.duration, 30);
-assert.equal(lovesick.bpm, 178);
-assert.equal(lovesick.offset, 0.04);
-assert.equal(lovesick.taps.length, 31);
-assert.deepEqual(lovesick.taps, [
-  {time:1.725393,key:"D"},{time:3.073708,key:"D"},{time:4.422022,key:"D"},{time:5.770337,key:"D"},
-  {time:7.118652,key:"U"},{time:8.466966,key:"U"},{time:9.815281,key:"U"},{time:10.489438,key:"U"},
-  {time:11.163596,key:"U"},{time:12.51191,key:"D"},{time:13.186067,key:"R"},{time:13.860225,key:"D"},
-  {time:14.534382,key:"R"},{time:15.208539,key:"U"},{time:16.556854,key:"U"},{time:17.231011,key:"U"},
-  {time:17.905169,key:"D"},{time:18.579326,key:"R"},{time:19.253483,key:"D"},{time:19.92764,key:"R"},
-  {time:20.601798,key:"U"},{time:21.950112,key:"U"},{time:22.62427,key:"U"},{time:23.298427,key:"D"},
-  {time:23.972584,key:"R"},{time:24.646742,key:"U"},{time:25.320899,key:"R"},{time:25.995056,key:"U"},
-  {time:27.343371,key:"U"},{time:28.017528,key:"U"},{time:28.691685,key:"D"},
-]);
+assert.equal(existsSync(new URL("./charts/level-2.json", import.meta.url)), false);
+const cobrah = designed[1];
+assert.equal(cobrah.title, "10/10");
+assert.equal(cobrah.artist, "Cobrah");
+assert.equal(cobrah.duration, 30);
+assert.equal(cobrah.bpm, 133);
+assert.equal(cobrah.offset, 0.25);
+assert.equal(new Round(cobrah).notes.length, 34);
+assert.ok(cobrah.notes.every(([beat]) => Number.isInteger(beat)));
+assert.ok(lastNoteTime(cobrah) > 28.5);
+assert.equal(playClean(cobrah).score, 34000);
 const musicAndMe = JSON.parse(readFileSync(new URL("./charts/level-5.json", import.meta.url), "utf8"));
 assert.equal(musicAndMe.level, 5);
 assert.equal(musicAndMe.title, "Music and Me");
@@ -358,7 +354,7 @@ assert.deepEqual(perfect.taps, [
   {time:29.346389,key:"U"},
 ]);
 assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
-console.log("Persisted Love$ick, On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
+console.log("Level 2 uses the built-in 10/10 chart. Persisted On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
 const intoTheGroove = JSON.parse(readFileSync(new URL("./charts/level-1.json", import.meta.url), "utf8"));
 assert.equal(intoTheGroove.level, 1);
 assert.equal(intoTheGroove.title, "Into the Groove");
