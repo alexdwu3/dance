@@ -304,5 +304,28 @@ assert.deepEqual(musicAndMe.taps, [
   {time:25.838733,key:"D"},{time:26.160967,key:"R"},{time:26.805435,key:"U"},{time:27.772137,key:"R"},
   {time:27.772137,key:"L"},{time:28.416606,key:"D"},{time:29.383308,key:"U"},
 ]);
+const onYourMind = JSON.parse(readFileSync(new URL("./charts/level-4.json", import.meta.url), "utf8"));
+assert.equal(onYourMind.level, 4);
+assert.equal(onYourMind.title, "On Your Mind");
+assert.equal(onYourMind.artist, "FKA twigs & Lil Yachty");
+assert.equal(onYourMind.duration, 30);
+assert.equal(onYourMind.bpm, 144);
+assert.equal(onYourMind.offset, 0.05);
+assert.equal(onYourMind.taps.length, 50);
+assert.deepEqual(onYourMind.taps, [
+  {time:1.716667,key:"D"},{time:2.55,key:"D"},{time:3.383333,key:"D"},{time:4.216667,key:"D"},
+  {time:5.05,key:"U"},{time:5.466667,key:"U"},{time:5.883333,key:"U"},{time:8.383333,key:"U"},
+  {time:8.8,key:"D"},{time:9.216667,key:"U"},{time:10.05,key:"D"},{time:10.466667,key:"U"},
+  {time:10.883333,key:"D"},{time:11.716667,key:"U"},{time:12.133333,key:"D"},{time:12.55,key:"U"},
+  {time:13.383333,key:"U"},{time:13.8,key:"D"},{time:14.216667,key:"R"},{time:14.216667,key:"L"},
+  {time:15.05,key:"U"},{time:15.466667,key:"D"},{time:15.883333,key:"R"},{time:15.883333,key:"L"},
+  {time:16.716667,key:"U"},{time:17.133333,key:"D"},{time:17.55,key:"R"},{time:17.55,key:"L"},
+  {time:20.05,key:"U"},{time:20.466667,key:"D"},{time:20.883333,key:"R"},{time:20.883333,key:"U"},
+  {time:21.716667,key:"U"},{time:22.133333,key:"D"},{time:22.55,key:"R"},{time:22.55,key:"U"},
+  {time:23.383333,key:"U"},{time:23.8,key:"D"},{time:24.216667,key:"R"},{time:24.216667,key:"U"},
+  {time:25.05,key:"U"},{time:25.466667,key:"U"},{time:25.883333,key:"U"},{time:26.716667,key:"D"},
+  {time:27.133333,key:"D"},{time:27.55,key:"D"},{time:27.966667,key:"D"},{time:28.383333,key:"D"},
+  {time:28.8,key:"D"},{time:29.216667,key:"D"},
+]);
 assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
-console.log("Persisted Love$ick and Music and Me charts keep Alex's taps.");
+console.log("Persisted Love$ick, On Your Mind, and Music and Me charts keep Alex's taps.");
