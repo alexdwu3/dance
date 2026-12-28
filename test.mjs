@@ -95,6 +95,8 @@ import {buildLevels, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
 assert.equal(tracks[0].title, "Confusion (Pump Panel Reconstruction Mix)");
+assert.equal(tracks[6].title, "Sfire 6");
+assert.equal(tracks[6].artist, "Sfire");
 assert.equal(tracks[8].title, "Underground");
 assert.equal(tracks[8].artist, "f5ve");
 assert.equal(tracks[9].title, "perfect");
@@ -105,11 +107,11 @@ assert.equal(approachSeconds(9),1.22);
 for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...preview,bpm}))]){
   const levels=buildLevels(preview,slots);
   for(const [i,l] of levels.entries()){
-    assert.equal(l.duration, i ? 29 : 20);
+    assert.equal(l.duration, i ? 30 : 20);
     const last = lastNoteTime(l);
     if (i) {
-      assert.ok(last > 27, `level ${i+1} last note ${last} should cover the longer chart`);
-      assert.ok(last <= 28.6 + 1e-6);
+      assert.ok(last > 28.5, `level ${i+1} last note ${last} should cover the 30-second chart`);
+      assert.ok(last <= 29.6 + 1e-6);
     } else {
       assert.ok(last <= 19.6 + 1e-6);
     }
@@ -130,6 +132,13 @@ assert.ok(new Round(buildLevels(preview,tracks)[0]).notes.length >= 1);
 const designed = buildLevels(preview, tracks);
 assert.equal(new Set(designed.map(l=>l.notes.length)).size > 1, true);
 assert.ok(designed.some((l,i)=>i>0 && l.notes.length < designed[i-1].notes.length));
+assert.equal(designed[0].duration, 20);
+assert.ok(designed.slice(1).every(l=>l.duration===30));
+
+import {readFileSync} from "node:fs";
+const pickerSource = readFileSync(new URL("./picker.ts", import.meta.url), "utf8");
+assert.match(pickerSource, /song\.duration\+" SEC/);
+assert.doesNotMatch(pickerSource, /"20 SEC/);
 
 import {isFeaturedTrack, featuredListeningNote} from "./track-info.ts";
 assert.equal(isFeaturedTrack(preview, featuredSong), true);

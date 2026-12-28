@@ -17,7 +17,7 @@ Click the track name to view the play count, listening window and album release 
 
 ## Ten levels
 
-Level 1 lasts 20 seconds. Levels 2–10 last 29 seconds. Grok Bot can edit individual entries of tracks.json, ordered 1–10. A null uses the featured preview. Replace a slot with an object like the following, using a licensed, CORS-enabled HTTPS audio URL or a path relative to public/. Provide at least 20 seconds of playback for level 1 and at least 29 seconds for levels 2–10. Use 90–180 BPM (double or halve the tempo when appropriate). Offset is the first downbeat in seconds from the start of the audio.
+Level 1 lasts 20 seconds. Levels 2–10 last 30 seconds. The level picker shows each level's duration. Grok Bot can edit individual entries of tracks.json, ordered 1–10. A null uses the featured preview. Replace a slot with an object like the following, using a licensed, CORS-enabled HTTPS audio URL or a path relative to public/. Provide at least 20 seconds of playback for level 1 and at least 30 seconds for levels 2–10. Use 90–180 BPM (double or halve the tempo when appropriate). Offset is the first downbeat in seconds from the start of the audio.
 
     {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
 

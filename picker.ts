@@ -108,7 +108,7 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     const song=songs[i];
     get(".tune").textContent=song.title+" — "+song.artist;
     const meta=document.createElement("div");
-    meta.textContent="20 SEC   /   "+song.notes.reduce((sum,n)=>sum+n[1].length,0)+" ARROWS";
+    meta.textContent=song.duration+" SEC   /   "+song.notes.reduce((sum,n)=>sum+n[1].length,0)+" ARROWS";
     get(".tune").append(meta);
     get(".launch").textContent="Play "+(i+1)+" →";
     get(".launch").onclick=()=>{dialog.close();start(i)};
