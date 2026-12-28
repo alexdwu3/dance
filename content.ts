@@ -29,7 +29,7 @@ export const photos = [
 export const pages = [
   `<div class="folio bio">
     <div>
-      <h2>hey, i'm alex :)</h2>
+      <h2>hey, i'm alex •ᴗ•</h2>
       <p>I'm a software engineer with a bunch of hobbies.</p>
       <p>In 2026, I started leading a team of five engineers, started DJing, ran a mile in under six minutes, and went to 45 shows and festivals.</p>
       <p class="opening">I'm open to senior software engineering roles in NYC or remote.</p>
