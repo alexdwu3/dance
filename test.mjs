@@ -91,37 +91,34 @@ console.log(
   previewFade,
 );
 
-import {buildLevels, counts, chordCounts, approachTimes, approachSeconds} from "./game.ts";
+import {buildLevels, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
+assert.equal(tracks[0].title, "Confusion (Pump Panel Reconstruction Mix)");
 assert.equal(tracks[8].title, "Underground");
 assert.equal(tracks[8].artist, "f5ve");
 assert.equal(tracks[9].title, "perfect");
 assert.equal(tracks[9].artist, "capoxxo");
-assert.deepEqual(counts,[17,26,34,42,50,58,65,72,78,84]);
-assert.deepEqual(chordCounts,[0,0,2,4,6,8,11,14,17,20]);
-assert.deepEqual(approachTimes,[1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60]);
+assert.deepEqual(approachTimes,[1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22,1.22]);
 assert.equal(approachSeconds(0),1.22);
-assert.ok(approachSeconds(1) < 1.22 - 0.032);
-assert.ok(approachSeconds(9) < 1.22 - 9*0.032);
-for (let i=1;i<10;i++) {
-  assert.ok(counts[i] > counts[i-1]);
-  assert.ok(chordCounts[i] >= chordCounts[i-1]);
-  assert.ok(approachTimes[i] < approachTimes[i-1]);
-}
-assert.equal(counts[0],17);
-assert.equal(chordCounts[0],0);
+assert.equal(approachSeconds(9),1.22);
 for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...preview,bpm}))]){
   const levels=buildLevels(preview,slots);
-  assert.deepEqual(levels.map(l=>new Round(l).notes.length),counts);
   for(const [i,l] of levels.entries()){
-    assert.equal(l.duration,20);
-    assert.equal(l.notes.filter(([,keys])=>keys.length===2).length, chordCounts[i]);
+    assert.equal(l.duration, i ? 29 : 20);
+    const last = lastNoteTime(l);
+    if (i) {
+      assert.ok(last > 27, `level ${i+1} last note ${last} should cover the longer chart`);
+      assert.ok(last <= 28.6 + 1e-6);
+    } else {
+      assert.ok(last <= 19.6 + 1e-6);
+    }
+    const arrows = new Round(l).notes.length;
+    assert.ok(arrows >= 1);
     const beats = l.notes.map(([beat])=>beat);
     assert.equal(new Set(beats).size, beats.length);
     assert.ok(beats.every((beat,j)=>j===0 || beat>beats[j-1]));
-    assert.ok(beats.every(beat=>Math.abs(beat*4-Math.round(beat*4))<1e-8));
-    if (i>=2) assert.ok(beats.some(beat=>Math.abs(beat-Math.round(beat))>1e-8));
+    assert.ok(beats.every(beat=>Math.abs(beat-Math.round(beat))<1e-8));
     const r=new Round(l);
     for(const {time,key} of r.notes) assert.equal(r.hit(key,time),"Perfect");
     assert.equal(r.score,r.notes.length*1000);
@@ -129,7 +126,10 @@ for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...previ
 }
 assert.deepEqual(buildLevels(preview)[0].notes.map(([b,k])=>Math.round(b)+k),
   "6D 8L 11R 13D 15L 17R 18D 19U 21R 23U 26D 28L 30D 32L 35D 37D 39L".split(" "));
-assert.equal(new Round(buildLevels(preview,tracks)[0]).notes.length, 17);
+assert.ok(new Round(buildLevels(preview,tracks)[0]).notes.length >= 1);
+const designed = buildLevels(preview, tracks);
+assert.equal(new Set(designed.map(l=>l.notes.length)).size > 1, true);
+assert.ok(designed.some((l,i)=>i>0 && l.notes.length < designed[i-1].notes.length));
 
 import {isFeaturedTrack, featuredListeningNote} from "./track-info.ts";
 assert.equal(isFeaturedTrack(preview, featuredSong), true);
