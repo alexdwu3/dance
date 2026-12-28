@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "title": "Altogether",
+  "artist": "Warpstr",
+  "album": "Only Because I Want To",
+  "bpm": 120,
+  "offsetSeconds": 0.028,
+  "playbackDurationSeconds": 29.976,
+  "notes": [
+    {
+      "time": 3.028,
+      "direction": "down"
+    },
+    {
+      "time": 4.028,
+      "direction": "left"
+    },
+    {
+      "time": 5.528,
+      "direction": "right"
+    },
+    {
+      "time": 6.528,
+      "direction": "down"
+    },
+    {
+      "time": 7.528,
+      "direction": "left"
+    },
+    {
+      "time": 8.528,
+      "direction": "right"
+    },
+    {
+      "time": 9.028,
+      "direction": "down"
+    },
+    {
+      "time": 9.528,
+      "direction": "up"
+    },
+    {
+      "time": 10.028,
+      "direction": "left"
+    },
+    {
+      "time": 10.528,
+      "direction": "right"
+    },
+    {
+      "time": 11.028,
+      "direction": "down"
+    },
+    {
+      "time": 11.528,
+      "direction": "up"
+    },
+    {
+      "time": 12.028,
+      "direction": "left"
+    },
+    {
+      "time": 12.528,
+      "direction": "right"
+    },
+    {
+      "time": 13.028,
+      "direction": "down"
+    },
+    {
+      "time": 13.528,
+      "direction": "up"
+    },
+    {
+      "time": 14.028,
+      "direction": "left"
+    },
+    {
+      "time": 14.528,
+      "direction": "right"
+    },
+    {
+      "time": 15.028,
+      "direction": "down"
+    },
+    {
+      "time": 15.528,
+      "direction": "up"
+    },
+    {
+      "time": 16.028,
+      "direction": "left"
+    },
+    {
+      "time": 16.528,
+      "direction": "right"
+    },
+    {
+      "time": 17.528,
+      "direction": "down"
+    },
+    {
+      "time": 18.028,
+      "direction": "left"
+    },
+    {
+      "time": 18.528,
+      "direction": "down"
+    },
+    {
+      "time": 18.528,
+      "direction": "up"
+    },
+    {
+      "time": 19.028,
+      "direction": "right"
+    },
+    {
+      "time": 19.528,
+      "direction": "left"
+    },
+    {
+      "time": 20.028,
+      "direction": "down"
+    },
+    {
+      "time": 20.528,
+      "direction": "left"
+    },
+    {
+      "time": 20.528,
+      "direction": "right"
+    },
+    {
+      "time": 21.528,
+      "direction": "up"
+    },
+    {
+      "time": 22.028,
+      "direction": "right"
+    },
+    {
+      "time": 22.528,
+      "direction": "down"
+    },
+    {
+      "time": 23.028,
+      "direction": "left"
+    },
+    {
+      "time": 23.528,
+      "direction": "right"
+    },
+    {
+      "time": 24.028,
+      "direction": "up"
+    },
+    {
+      "time": 24.528,
+      "direction": "left"
+    },
+    {
+      "time": 24.528,
+      "direction": "right"
+    },
+    {
+      "time": 25.528,
+      "direction": "down"
+    },
+    {
+      "time": 26.028,
+      "direction": "left"
+    },
+    {
+      "time": 26.528,
+      "direction": "right"
+    },
+    {
+      "time": 27.028,
+      "direction": "up"
+    },
+    {
+      "time": 27.528,
+      "direction": "down"
+    },
+    {
+      "time": 28.028,
+      "direction": "left"
+    },
+    {
+      "time": 28.528,
+      "direction": "down"
+    },
+    {
+      "time": 28.528,
+      "direction": "up"
+    },
+    {
+      "time": 29.528,
+      "direction": "right"
+    }
+  ],
+  "simultaneous": [
+    {
+      "time": 18.528,
+      "directions": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "time": 20.528,
+      "directions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "time": 24.528,
+      "directions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "time": 28.528,
+      "directions": [
+        "down",
+        "up"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "title": "Altogether",
+  "artist": "Warpstr",
+  "album": "Only Because I Want To",
+  "audio": {
+    "type": "itunes-preview",
+    "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/56/12/b4/5612b4c0-4528-591d-0c73-24a54416ed43/mzaf_11235976128406811134.plus.aac.p.m4a",
+    "durationSeconds": 29.976
+  },
+  "bpm": 120,
+  "offsetSeconds": 0.028,
+  "playbackDurationSeconds": 29.976,
+  "notes": [
+    {
+      "time": 3.028,
+      "direction": "down"
+    },
+    {
+      "time": 4.028,
+      "direction": "left"
+    },
+    {
+      "time": 5.528,
+      "direction": "right"
+    },
+    {
+      "time": 6.528,
+      "direction": "down"
+    },
+    {
+      "time": 7.528,
+      "direction": "left"
+    },
+    {
+      "time": 8.528,
+      "direction": "right"
+    },
+    {
+      "time": 9.028,
+      "direction": "down"
+    },
+    {
+      "time": 9.528,
+      "direction": "up"
+    },
+    {
+      "time": 10.028,
+      "direction": "left"
+    },
+    {
+      "time": 10.528,
+      "direction": "right"
+    },
+    {
+      "time": 11.028,
+      "direction": "down"
+    },
+    {
+      "time": 11.528,
+      "direction": "up"
+    },
+    {
+      "time": 12.028,
+      "direction": "left"
+    },
+    {
+      "time": 12.528,
+      "direction": "right"
+    },
+    {
+      "time": 13.028,
+      "direction": "down"
+    },
+    {
+      "time": 13.528,
+      "direction": "up"
+    },
+    {
+      "time": 14.028,
+      "direction": "left"
+    },
+    {
+      "time": 14.528,
+      "direction": "right"
+    },
+    {
+      "time": 15.028,
+      "direction": "down"
+    },
+    {
+      "time": 15.528,
+      "direction": "up"
+    },
+    {
+      "time": 16.028,
+      "direction": "left"
+    },
+    {
+      "time": 16.528,
+      "direction": "right"
+    },
+    {
+      "time": 17.528,
+      "direction": "down"
+    },
+    {
+      "time": 18.028,
+      "direction": "left"
+    },
+    {
+      "time": 18.528,
+      "direction": "down"
+    },
+    {
+      "time": 18.528,
+      "direction": "up"
+    },
+    {
+      "time": 19.028,
+      "direction": "right"
+    },
+    {
+      "time": 19.528,
+      "direction": "left"
+    },
+    {
+      "time": 20.028,
+      "direction": "down"
+    },
+    {
+      "time": 20.528,
+      "direction": "left"
+    },
+    {
+      "time": 20.528,
+      "direction": "right"
+    },
+    {
+      "time": 21.528,
+      "direction": "up"
+    },
+    {
+      "time": 22.028,
+      "direction": "right"
+    },
+    {
+      "time": 22.528,
+      "direction": "down"
+    },
+    {
+      "time": 23.028,
+      "direction": "left"
+    },
+    {
+      "time": 23.528,
+      "direction": "right"
+    },
+    {
+      "time": 24.028,
+      "direction": "up"
+    },
+    {
+      "time": 24.528,
+      "direction": "left"
+    },
+    {
+      "time": 24.528,
+      "direction": "right"
+    },
+    {
+      "time": 25.528,
+      "direction": "down"
+    },
+    {
+      "time": 26.028,
+      "direction": "left"
+    },
+    {
+      "time": 26.528,
+      "direction": "right"
+    },
+    {
+      "time": 27.028,
+      "direction": "up"
+    },
+    {
+      "time": 27.528,
+      "direction": "down"
+    },
+    {
+      "time": 28.028,
+      "direction": "left"
+    },
+    {
+      "time": 28.528,
+      "direction": "down"
+    },
+    {
+      "time": 28.528,
+      "direction": "up"
+    },
+    {
+      "time": 29.528,
+      "direction": "right"
+    }
+  ],
+  "simultaneous": [
+    {
+      "time": 18.528,
+      "directions": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "time": 20.528,
+      "directions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "time": 24.528,
+      "directions": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "time": 28.528,
+      "directions": [
+        "down",
+        "up"
+      ]
+    }
+  ],
+  "chart": {
+    "status": "starting",
+    "difficulty": "approachable",
+    "noteTimeUnit": "seconds from the start of the preview audio",
+    "offsetMeaning": "seconds from the start of the preview to the first beat of the 120 BPM grid",
+    "generatedFrom": "onset and beat analysis of the official 30-second iTunes preview",
+    "review": "Starting chart. Listen through before treating it as final."
+  }
+}

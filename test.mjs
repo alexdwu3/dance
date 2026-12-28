@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { Round } from "./game.ts";
+import song from "./public/song.json" with { type: "json" };
+const round = new Round(song);
+for (const { key, time } of round.notes) {
+  assert.equal(round.hit(key, time), "Perfect");
+  assert.equal(round.hit(key, time), "");
+}
+assert.equal(round.score, round.notes.length * 1000);
+assert.equal(round.max, round.notes.length);
+const test = new Round(song);
+assert.equal(test.hit("U", test.notes[0].time - 0.15), "Good");
+assert.equal(test.hit("R", test.notes[1].time - 0.23), "");
+assert.equal(test.miss(test.notes[1].time + 0.22), true);
+assert.equal(test.combo, 0);
+assert.throws(() => new Round({ ...song, notes: [[3, "Z"]] }));
+console.log(
+  round.notes.length,
+  "notes including chords passed. Late, early, duplicate and invalid notes checked.",
+);
+
+import {fromChart, fadeStart, lastNoteTime, isRemoteAudio, HIT_WINDOW} from "./game.ts";
+import chart from "./featured.json" with {type: "json"};
+import featuredSong from "./featured-song.json" with {type: "json"};
+const featured = new Round(fromChart(chart));
+assert.equal(featured.notes.length, chart.notes.length);
+for (const [i, note] of chart.notes.entries()) {
+  assert.ok(Math.abs(featured.notes[i].time - note.time) < 1e-8);
+  assert.equal(featured.hit(note.direction[0].toUpperCase(),note.time),"Perfect");
+}
+for (const {time,directions} of chart.simultaneous) {
+  assert.deepEqual(featured.notes.filter(n=>Math.abs(n.time-time)<1e-8).map(n=>n.key).sort(),
+    directions.map(d=>d[0].toUpperCase()).sort());
+}
+console.log('Featured chart passed:',featured.hits,'hits and',chart.simultaneous.length,'chords');
+
+const preview = fromChart(featuredSong, featuredSong.audio.url);
+assert.equal(preview.title, "Altogether");
+assert.equal(preview.artist, "Warpstr");
+assert.equal(isRemoteAudio(preview.audio), true);
+assert.equal(preview.audio, featuredSong.audio.url);
+assert.match(preview.audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
+assert.equal(isRemoteAudio(song.audio), false);
+const previewRound = new Round(preview);
+const previewLast = lastNoteTime(preview);
+assert.ok(Math.abs(previewLast - 29.528) < 1e-8);
+assert.ok(previewLast + HIT_WINDOW < preview.duration);
+const oldFade = preview.duration - 0.6;
+assert.ok(oldFade < previewLast, "legacy fade started before the final featured note");
+const previewFade = fadeStart(preview.duration, previewLast);
+assert.ok(previewFade >= previewLast + HIT_WINDOW);
+assert.ok(previewFade < preview.duration);
+assert.equal(fadeStart(song.duration, lastNoteTime(song)), song.duration - 0.6);
+for (const { key, time } of previewRound.notes) {
+  assert.equal(previewRound.hit(key, time), "Perfect");
+}
+console.log(
+  "Preview default and fade window passed: last note",
+  previewLast,
+  "fade starts",
+  previewFade,
+);

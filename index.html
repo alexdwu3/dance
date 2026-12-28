@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060eb7" />
+    <title>Alexander Wu — Rhythm Portfolio</title>
+  </head>
+  <body data-page="intro">
+    <div id="scene"></div>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <main>
+      <section id="intro">
+        <button id="title" aria-haspopup="dialog" title="Select track">
+          <i class="eq"><b></b><b></b><b></b><b></b><b></b></i
+          ><span id="track">Select track</span>
+          <svg width="14" height="9" aria-hidden="true" viewBox="0 0 14 9"><path d="M1 1L7 7L13 1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button id="dance" aria-label="Dance">
+          <svg class="triangle" aria-hidden="true" viewBox="0 0 76 92"><path fill="currentColor" d="M3 3L74 46L3 89Z"/></svg>
+          <svg class="lettering" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 501 120" fill="currentColor" fill-rule="evenodd">
+            <path d="M0 0H57Q98 0 98 42V78Q98 120 57 120H0V65L25 59H0ZM36 29V91H49Q62 91 62 77V43Q62 29 49 29Z"/>
+            <path d="M91 120L121 14Q125 0 139 0H177L207 120H169L165 100H133L129 120ZM138 74H160L150 24Z"/>
+            <path d="M211 120V0H239Q249 0 254 10L280 65V0H313V120H286Q275 120 270 110L244 56V120Z"/>
+            <path d="M417 49H380V41Q380 28 368 28Q356 28 356 42V78Q356 92 368 92Q380 92 380 79V71H417V81Q417 120 378 120H358Q319 120 319 80V40Q319 0 358 0H379Q417 0 417 39Z"/>
+            <path d="M423 0H501V29H459V46H498L491 73H459V91H501V120H423V65L448 59H423Z"/>
+          </svg>
+        </button>
+      </section>
+      <div id="board">
+        <div id="lanes"></div>
+        <div id="targets"></div>
+        <div id="center">
+          <div id="core"></div>
+          <div id="judge"></div>
+        </div>
+        <h1>Alexander<br />Wu</h1>
+      </div>
+      <div id="hud">
+        <div>Score <b id="score">00000</b></div>
+        <div>Combo <b id="combo">0</b></div>
+      </div>
+      <div id="progress"></div>
+      <button id="skip">skip to portfolio</button>
+      <div id="end">
+        <output id="summary"></output
+        ><button id="again">↻ &nbsp;Play again</button>
+      </div>
+    </main>
+    <button id="sound" aria-label="Mute audio">
+      <svg
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        fill="none"
+      >
+        <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+        <path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+      </svg>
+    </button>
+    <dialog>
+      <button id="back">← &nbsp; Back</button>
+      <article></article>
+    </dialog>
+    <noscript
+      >Enable JavaScript to play.
+      <a href="./Alexander_Wu_Resume.pdf"
+        >Read Alexander Wu’s résumé</a
+      ></noscript
+    >
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
