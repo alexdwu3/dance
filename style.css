@@ -1035,3 +1035,16 @@ dialog.picker {
   font-size:16px;
 }
 .roundActions button:hover {filter:brightness(1.12);border-color:white}
+dialog.picker.results {
+  max-height: 98dvh;
+  padding-bottom: 16px;
+}
+.picker.results #back { padding: 10px 0 4px; }
+.picker.results h2 { margin: 4px 0 10px; }
+.picker.results .played { margin-bottom: 8px; }
+.picker.results .roundActions { margin-bottom: 8px; }
+.picker.results .roundActions .launch { min-height: 48px; }
+.picker.results .rank { min-height: 0; padding: 12px 16px; }
+.picker.results .saveScore { gap: 8px; margin: 6px 0 10px; padding: 10px 12px 12px; }
+.picker.results .initials input { height: 60px; font-size: 28px; }
+.picker.results .standing { padding: 2px 0; }

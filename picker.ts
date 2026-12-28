@@ -77,8 +77,12 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
   const dialog=document.querySelector("dialog")!;
   const article=document.querySelector("article")!;
   dialog.classList.add("picker");
+  if (completed) dialog.classList.add("results");
   dialog.setAttribute("aria-label","Select level");
-  dialog.addEventListener("close",()=>dialog.classList.remove("picker"),{once:true});
+  dialog.addEventListener("close",()=>{
+    dialog.classList.remove("picker");
+    dialog.classList.remove("results");
+  },{once:true});
   article.innerHTML=`
     <h2>Select level</h2>
     <div class="choices"></div>
@@ -187,6 +191,7 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     select.onclick = () => {
       actions.remove();
       get(".played").hidden = true;
+      dialog.classList.remove("results");
       dialog.setAttribute("aria-label", "Select level");
       get("h2").textContent = "Select level";
       get(".choices").hidden = get(".selection").hidden = false;
