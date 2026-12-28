@@ -4,7 +4,6 @@ import "@fontsource/chakra-petch/latin-700-italic.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
-import featured from "./featured.json";
 import featuredSong from "./featured-song.json";
 import { Music, Round, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
@@ -17,8 +16,7 @@ const music = new Music(),
   letters = "WADS",
   angles = [0, -90, 90, 180];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let song: Song,
-  round: Round,
+let round: Round,
   seq = 0,
   active = false,
   buffer: AudioBuffer | undefined,
@@ -74,76 +72,29 @@ el("sound").onclick = () => {
     music.muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8M19 5q7 7 0 14",
   );
 };
-let demo: Song | undefined;
-const previewTrack = fromChart(featuredSong, featuredSong.audio.url);
-function selectSong(next: Song, decoded?: AudioBuffer) {
-  buffer = decoded;
-  song = next;
-  el("track").textContent = "tune: " + next.title + " — " + next.artist;
-}
-selectSong(previewTrack);
-music.preload(previewTrack.audio);
-const ready = fetch("./song.json")
-  .then((r) => r.json())
-  .then((s) => {
-    demo = s;
-    return true;
-  })
-  .catch(() => false);
+const song = fromChart(featuredSong, featuredSong.audio.url);
+el("track").textContent = "tune: " + song.title + " — " + song.artist;
+music.preload(song.audio);
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
 el("title").onclick = () => {
   if (el("dance").hasAttribute("aria-busy")) return;
-  article.innerHTML = `<h2>Track select</h2>
-    <h3>Altogether — Warpstr</h3>
-    <p>The default track is the official 30-second preview from <i>Only Because I Want To</i>. The chart starts 3.028 seconds into that excerpt. You can optionally use a matching local copy instead.</p>
-    <button id="usePreview">Use the Altogether preview</button>
-    <label class="filepick">Choose audio file<input id="audioFile" type="file" accept="audio/*,.m4a,.wav,.mp3"></label>
-    <p id="notice" role="status">A local file stays on this device until you reload.</p>
-    <button id="useDemo">Use the demo track</button>`;
-  dialog.setAttribute("aria-label", "Track select");
+  const { title, artist, album, albumReleaseDate, listening } = featuredSong;
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  const note = document.createElement("p");
+  note.textContent = `${artist}’s “${title}” was my most-played track in the ${listening.days} days ending ${dateFormat.format(new Date(listening.ending))}. I played it ${listening.plays} times.`;
+  const release = document.createElement("p");
+  const record = document.createElement("i");
+  record.textContent = album;
+  release.append("It’s on ", record, `, released ${dateFormat.format(new Date(albumReleaseDate))}.`);
+  article.replaceChildren(heading, note, release);
+  dialog.setAttribute("aria-label", "About " + title);
   dialog.showModal();
   dialog.scrollTop = 0;
-  const input = el("audioFile") as HTMLInputElement;
-  const notice = el("notice");
-  const useDemo = el("useDemo") as HTMLButtonElement;
-  const usePreview = el("usePreview") as HTMLButtonElement;
-  usePreview.onclick = () => {
-    selectSong(previewTrack);
-    music.preload(previewTrack.audio);
-    dialog.close();
-    el("dance").focus();
-  };
-  useDemo.onclick = async () => {
-    await ready;
-    if (!demo) { notice.textContent = "Demo unavailable."; return; }
-    selectSong(demo);
-    dialog.close();
-  };
-  input.onchange = async () => {
-    const file = input.files?.[0];
-    if (!file) return;
-    input.disabled = useDemo.disabled = usePreview.disabled = true;
-    notice.textContent = "Checking audio…";
-    try {
-      if (file.size > 32 * 1024 * 1024) throw Error();
-      music.ctx ??= new AudioContext({latencyHint: "interactive"});
-      const decoded = await music.ctx.decodeAudioData(await file.arrayBuffer());
-      const next = fromChart(featured, previewTrack.audio);
-      if (decoded.duration < next.duration - .05 || decoded.duration > next.duration + .5) {
-        notice.textContent = "Choose the matching 29.976-second excerpt. A full song will not line up.";
-        return;
-      }
-      await ready;
-      if (!dialog.open || !input.isConnected) return;
-      selectSong(next, decoded);
-      dialog.close();
-      el("dance").focus();
-    } catch {
-      notice.textContent = "Couldn’t read that clip. Try a playable MP3, M4A or WAV under 32 MB.";
-    } finally {
-      input.value = "";
-      input.disabled = useDemo.disabled = usePreview.disabled = false;
-    }
-  };
 };
 function finish(completed = false, error = false) {
   seq++;
@@ -191,7 +142,7 @@ async function start() {
     if (previewPlayback) await previewPlayback;
     else {
       if (!buffer) {
-        if (!(await ready) || !song.audio) throw Error();
+        if (!song.audio) throw Error();
         buffer = await music.ctx!.decodeAudioData(
           await (await fetch("./" + song.audio)).arrayBuffer(),
         );

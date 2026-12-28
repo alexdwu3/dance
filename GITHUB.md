@@ -28,9 +28,8 @@ Open the local URL printed by Vite. The app uses relative URLs for project subpa
 ## Track state
 
 - Altogether by Warpstr is the default playable track. The runtime plays `featured-song.json` `audio.url` directly in the browser. No Altogether recording is stored in the repository.
-- The local audio picker remains an optional fallback for a matching 29.976-second excerpt.
-- public/song.json and public/flux.mp3 remain available as the Liquid Motion demo.
-- featured.json is the chart imported for local-file playback. featured-song.json is the source manifest used for the default preview. game.ts converts absolute timestamps into beats. Each simultaneous pair already appears in notes.
+- Clicking the track opens a read-only listening note. Keep the listening snapshot and album release date in featured-song.json up to date.
+- The previous demo and chart fixtures remain for tests.
 - If the preview fails to load, skip and the portfolio pages stay reachable.
 - The ending fade waits until after the last note’s hit window. The chart itself is unchanged.
 

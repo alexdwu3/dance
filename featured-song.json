@@ -3,6 +3,12 @@
   "title": "Altogether",
   "artist": "Warpstr",
   "album": "Only Because I Want To",
+  "albumReleaseDate": "2026-11-20",
+  "listening": {
+    "plays": 33,
+    "days": 30,
+    "ending": "2026-12-13"
+  },
   "audio": {
     "type": "itunes-preview",
     "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/56/12/b4/5612b4c0-4528-591d-0c73-24a54416ed43/mzaf_11235976128406811134.plus.aac.p.m4a",
