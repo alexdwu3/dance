@@ -8,11 +8,10 @@ import { levels as catalog, loadPublishedCharts } from "./levels";
 import order from "./level-order.json";
 import {picker} from "./picker";
 import { Music, Round, fitsClip, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
-import { pages, labels } from "./content";
+import { portfolio, labels } from "./content";
 const el = (id: string) => document.getElementById(id)!;
 const body = document.body,
-  dialog = document.querySelector("dialog")!,
-  article = document.querySelector("article")!;
+  dialog = document.querySelector("dialog")!;
 const music = new Music(),
   keys = "ULRD",
   letters = "WADS",
@@ -54,17 +53,7 @@ const targets = [...keys].map((key, i) => {
   el("targets").append(b);
   return b;
 });
-function openPage(i: number) {
-  article.innerHTML = "<h2>" + labels[i] + "</h2>" + pages[i];
-  dialog.setAttribute("aria-label", labels[i]);
-  dialog.showModal();
-  dialog.scrollTop = 0;
-  if (i === 2)
-    el("demo").onclick = () => {
-      dialog.close();
-      dance();
-    };
-}
+const {panel,open:openPage,initial} = portfolio(dance);
 el("back").onclick = () => dialog.close();
 el("sound").onclick = () => {
   music.muted = !music.muted;
@@ -98,7 +87,7 @@ function waitForCharts(resume: () => void) {
     el("dance").removeAttribute("aria-busy");
     el("chart-status").textContent = "";
     if (state() === "menu") el("again").textContent = "Play again";
-    if (!dialog.open) resume();
+    if (!dialog.open && !panel.open) resume();
   });
   return true;
 }
@@ -179,7 +168,14 @@ function finish(completed = false, error = false) {
   lastScore = completed ? round.score : 0;
   if (completed) picker(levels, level, start, lastScore, runId, true);
 }
-el("skip").onclick = () => finish();
+el("skip").onclick = () => {
+  finish();
+  if (!testing) openPage(0);
+};
+if (!testing && initial >= 0) {
+  finish();
+  openPage(initial);
+}
 el("pause").onclick = () => setPaused(!paused);
 function selectLevel(selected = level) {
   if(active || dialog.open || el("dance").hasAttribute("aria-busy")) return;
@@ -374,7 +370,7 @@ function press(i: number, stamp?: number) {
       );
 }
 window.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.altKey || e.ctrlKey || dialog.open) return;
+  if (e.metaKey || e.altKey || e.ctrlKey || panel.open || dialog.open) return;
   if (e.key === "Escape" && state() === "play") {
     e.preventDefault();
     if (!e.repeat) setPaused(!paused);
