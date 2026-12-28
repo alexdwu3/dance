@@ -43,17 +43,9 @@ let chordStart = -1,
 const status = (message: string) => (el("state").textContent = message);
 const percent = (t: number) => (100 * t) / base.duration + "%";
 const storage = () => "dance:chart:v1:" + index + ":" + base.title;
-const hasPreset = () =>
-  index === 0 && base.title === "Confusion (Pump Panel Reconstruction Mix)";
-function original(preset = false): Chart {
+function original(): Chart {
   const { title, artist, duration, bpm, offset } = base;
-  let taps = new Round(base).notes.map(({ time, key }) => ({ time, key }));
-  if (preset && hasPreset()) {
-    // Keep the main pulse, with a few single-key pickups from the live chart.
-    taps = base.notes
-      .filter(([beat]) => beat % 2 === 0 || [9, 15, 29].includes(beat))
-      .map(([beat, k]) => ({ time: offset + (beat * 60) / bpm, key: k[0] }));
-  }
+  const taps = new Round(base).notes.map(({ time, key }) => ({ time, key }));
   return {
     level: index + 1,
     title,
@@ -99,12 +91,10 @@ function choose(i: number) {
   audio = undefined;
   position = 0;
   void loadAudio();
-  draft = original(true);
+  draft = original();
   past = [];
   future = [];
-  let msg = hasPreset()
-    ? "24-arrow draft · Live chart has " + new Round(base).notes.length
-    : "Live chart copied";
+  let msg = "Live chart copied";
   try {
     const raw = localStorage.getItem(storage());
     if (raw) {
@@ -115,7 +105,6 @@ function choose(i: number) {
   el("title").textContent = base.title;
   el("artist").textContent = base.artist;
   el("duration").textContent = "/ " + base.duration + " s";
-  el("preset").hidden = !hasPreset();
   scroll.scrollLeft = 0;
   status(msg);
   update();
@@ -302,14 +291,13 @@ el("clear").onclick = () => {
   cursor();
   setTaps([], "Ready for a new take");
 };
-for (const id of ["preset", "live"])
-  el(id).onclick = () => {
-    stop();
-    checkpoint();
-    draft = original(id === "preset");
-    update();
-    status(id === "live" ? "Live chart copied" : "24-arrow draft");
-  };
+el("live").onclick = () => {
+  stop();
+  checkpoint();
+  draft = original();
+  update();
+  status("Live chart copied");
+};
 el("quantize").onclick = () => {
   if (!num("snap")) return status("Choose a snap interval first.");
   stop();

@@ -94,7 +94,13 @@ console.log(
 import {buildLevels, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
-assert.equal(tracks[0].title, "Confusion (Pump Panel Reconstruction Mix)");
+assert.equal(tracks[0].title, "Into the Groove");
+assert.equal(tracks[0].artist, "Madonna");
+assert.equal(tracks[1].title, "Love$ick");
+assert.equal(tracks[1].artist, "Mura Masa feat. A$AP Rocky");
+assert.equal(tracks[4].title, "Music and Me");
+assert.equal(tracks[4].artist, "fakemink");
+assert.equal(tracks[5].title, "Under Your Spell");
 assert.equal(tracks[6].title, "Sfire 6");
 assert.equal(tracks[6].artist, "Sfire");
 assert.equal(tracks[8].title, "Underground");
@@ -259,3 +265,97 @@ for (const [i, base] of designed.entries()){
     assert.equal(playClean(edited).score,new Round(edited).notes.length*1000);
   }
 }
+const lovesick = JSON.parse(readFileSync(new URL("./charts/level-2.json", import.meta.url), "utf8"));
+assert.equal(lovesick.level, 2);
+assert.equal(lovesick.title, "Love$ick");
+assert.equal(lovesick.artist, "Mura Masa feat. A$AP Rocky");
+assert.equal(lovesick.duration, 30);
+assert.equal(lovesick.bpm, 178);
+assert.equal(lovesick.offset, 0.04);
+assert.equal(lovesick.taps.length, 31);
+assert.deepEqual(lovesick.taps, [
+  {time:1.725393,key:"D"},{time:3.073708,key:"D"},{time:4.422022,key:"D"},{time:5.770337,key:"D"},
+  {time:7.118652,key:"U"},{time:8.466966,key:"U"},{time:9.815281,key:"U"},{time:10.489438,key:"U"},
+  {time:11.163596,key:"U"},{time:12.51191,key:"D"},{time:13.186067,key:"R"},{time:13.860225,key:"D"},
+  {time:14.534382,key:"R"},{time:15.208539,key:"U"},{time:16.556854,key:"U"},{time:17.231011,key:"U"},
+  {time:17.905169,key:"D"},{time:18.579326,key:"R"},{time:19.253483,key:"D"},{time:19.92764,key:"R"},
+  {time:20.601798,key:"U"},{time:21.950112,key:"U"},{time:22.62427,key:"U"},{time:23.298427,key:"D"},
+  {time:23.972584,key:"R"},{time:24.646742,key:"U"},{time:25.320899,key:"R"},{time:25.995056,key:"U"},
+  {time:27.343371,key:"U"},{time:28.017528,key:"U"},{time:28.691685,key:"D"},
+]);
+const musicAndMe = JSON.parse(readFileSync(new URL("./charts/level-5.json", import.meta.url), "utf8"));
+assert.equal(musicAndMe.level, 5);
+assert.equal(musicAndMe.title, "Music and Me");
+assert.equal(musicAndMe.artist, "fakemink");
+assert.equal(musicAndMe.duration, 30);
+assert.equal(musicAndMe.bpm, 93.1);
+assert.equal(musicAndMe.offset, 0.06);
+assert.equal(musicAndMe.taps.length, 43);
+assert.deepEqual(musicAndMe.taps, [
+  {time:1.993405,key:"D"},{time:2.637873,key:"D"},{time:3.282342,key:"D"},{time:4.571278,key:"D"},
+  {time:5.215747,key:"D"},{time:5.860215,key:"D"},{time:7.149151,key:"D"},{time:7.79362,key:"D"},
+  {time:8.438088,key:"L"},{time:8.438088,key:"R"},{time:9.727025,key:"D"},{time:10.371493,key:"R"},
+  {time:10.371493,key:"L"},{time:11.015961,key:"R"},{time:11.015961,key:"U"},{time:12.304898,key:"D"},
+  {time:12.949366,key:"L"},{time:12.949366,key:"R"},{time:13.593835,key:"R"},{time:13.593835,key:"U"},
+  {time:14.882771,key:"D"},{time:15.52724,key:"R"},{time:15.52724,key:"U"},{time:16.171708,key:"R"},
+  {time:17.460644,key:"D"},{time:18.105113,key:"U"},{time:18.105113,key:"R"},{time:18.749581,key:"R"},
+  {time:20.682986,key:"D"},{time:21.00522,key:"R"},{time:21.649689,key:"U"},{time:22.616391,key:"R"},
+  {time:23.260859,key:"D"},{time:23.583093,key:"R"},{time:24.227562,key:"U"},{time:25.194264,key:"L"},
+  {time:25.838733,key:"D"},{time:26.160967,key:"R"},{time:26.805435,key:"U"},{time:27.772137,key:"R"},
+  {time:27.772137,key:"L"},{time:28.416606,key:"D"},{time:29.383308,key:"U"},
+]);
+const onYourMind = JSON.parse(readFileSync(new URL("./charts/level-4.json", import.meta.url), "utf8"));
+assert.equal(onYourMind.level, 4);
+assert.equal(onYourMind.title, "On Your Mind");
+assert.equal(onYourMind.artist, "FKA twigs & Lil Yachty");
+assert.equal(onYourMind.duration, 30);
+assert.equal(onYourMind.bpm, 144);
+assert.equal(onYourMind.offset, 0.05);
+assert.equal(onYourMind.taps.length, 50);
+assert.deepEqual(onYourMind.taps, [
+  {time:1.716667,key:"D"},{time:2.55,key:"D"},{time:3.383333,key:"D"},{time:4.216667,key:"D"},
+  {time:5.05,key:"U"},{time:5.466667,key:"U"},{time:5.883333,key:"U"},{time:8.383333,key:"U"},
+  {time:8.8,key:"D"},{time:9.216667,key:"U"},{time:10.05,key:"D"},{time:10.466667,key:"U"},
+  {time:10.883333,key:"D"},{time:11.716667,key:"U"},{time:12.133333,key:"D"},{time:12.55,key:"U"},
+  {time:13.383333,key:"U"},{time:13.8,key:"D"},{time:14.216667,key:"R"},{time:14.216667,key:"L"},
+  {time:15.05,key:"U"},{time:15.466667,key:"D"},{time:15.883333,key:"R"},{time:15.883333,key:"L"},
+  {time:16.716667,key:"U"},{time:17.133333,key:"D"},{time:17.55,key:"R"},{time:17.55,key:"L"},
+  {time:20.05,key:"U"},{time:20.466667,key:"D"},{time:20.883333,key:"R"},{time:20.883333,key:"U"},
+  {time:21.716667,key:"U"},{time:22.133333,key:"D"},{time:22.55,key:"R"},{time:22.55,key:"U"},
+  {time:23.383333,key:"U"},{time:23.8,key:"D"},{time:24.216667,key:"R"},{time:24.216667,key:"U"},
+  {time:25.05,key:"U"},{time:25.466667,key:"U"},{time:25.883333,key:"U"},{time:26.716667,key:"D"},
+  {time:27.133333,key:"D"},{time:27.55,key:"D"},{time:27.966667,key:"D"},{time:28.383333,key:"D"},
+  {time:28.8,key:"D"},{time:29.216667,key:"D"},
+]);
+const perfect = JSON.parse(readFileSync(new URL("./charts/level-10.json", import.meta.url), "utf8"));
+assert.equal(perfect.level, 10);
+assert.equal(perfect.title, "perfect");
+assert.equal(perfect.artist, "capoxxo");
+assert.equal(perfect.duration, 30);
+assert.equal(perfect.bpm, 160.9);
+assert.equal(perfect.offset, 0.26);
+assert.equal(perfect.taps.length, 77);
+assert.deepEqual(perfect.taps, [
+  {time:2.870317,key:"D"},{time:3.243219,key:"D"},{time:3.989024,key:"D"},{time:4.361927,key:"R"},
+  {time:4.734829,key:"D"},{time:5.107732,key:"R"},{time:5.480634,key:"D"},{time:5.853536,key:"D"},
+  {time:6.226439,key:"D"},{time:6.972244,key:"D"},{time:7.345146,key:"R"},{time:7.718048,key:"D"},
+  {time:8.090951,key:"R"},{time:8.463853,key:"D"},{time:8.836756,key:"U"},{time:9.209658,key:"U"},
+  {time:9.955463,key:"U"},{time:10.328365,key:"R"},{time:10.701268,key:"U"},{time:11.07417,key:"R"},
+  {time:11.447073,key:"U"},{time:11.819975,key:"U"},{time:14.803195,key:"R"},{time:14.803195,key:"U"},
+  {time:15.176097,key:"R"},{time:15.176097,key:"U"},{time:15.548999,key:"D"},{time:15.921902,key:"R"},
+  {time:16.294804,key:"R"},{time:16.294804,key:"U"},{time:16.667707,key:"R"},{time:16.667707,key:"U"},
+  {time:17.040609,key:"D"},{time:17.413511,key:"L"},{time:17.786414,key:"U"},{time:17.786414,key:"R"},
+  {time:18.159316,key:"L"},{time:18.532219,key:"R"},{time:18.532219,key:"U"},{time:18.905121,key:"L"},
+  {time:19.278024,key:"R"},{time:19.278024,key:"U"},{time:19.650926,key:"L"},{time:20.023828,key:"D"},
+  {time:20.396731,key:"U"},{time:20.769633,key:"D"},{time:21.142536,key:"R"},{time:21.142536,key:"U"},
+  {time:21.888341,key:"R"},{time:21.888341,key:"U"},{time:22.261243,key:"D"},{time:22.634145,key:"U"},
+  {time:23.007048,key:"U"},{time:23.37995,key:"U"},{time:23.752853,key:"D"},{time:24.125755,key:"U"},
+  {time:24.125755,key:"R"},{time:24.498658,key:"U"},{time:24.498658,key:"R"},{time:24.87156,key:"U"},
+  {time:24.87156,key:"R"},{time:25.244462,key:"L"},{time:25.244462,key:"D"},{time:25.617365,key:"L"},
+  {time:25.617365,key:"D"},{time:25.990267,key:"R"},{time:25.990267,key:"U"},{time:26.36317,key:"R"},
+  {time:26.36317,key:"U"},{time:26.736072,key:"D"},{time:27.108975,key:"U"},{time:28.227682,key:"U"},
+  {time:28.600584,key:"D"},{time:28.973487,key:"U"},{time:28.973487,key:"R"},{time:29.346389,key:"R"},
+  {time:29.346389,key:"U"},
+]);
+assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
+console.log("Persisted Love$ick, On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
