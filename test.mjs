@@ -64,17 +64,31 @@ console.log(
 import {buildLevels} from "./game.ts";
 const levels = buildLevels(preview);
 assert.deepEqual(levels.map(l=>l.duration),[20,25,preview.duration]);
-const [easy, medium, original] = levels.map(l=>new Round(l).notes);
-assert.deepEqual(easy.filter(n=>n.time<10), original.filter(n=>n.time<10));
-assert.ok(easy.length < medium.length && medium.length < original.length);
-assert.equal(levels[2], preview);
+const [easy, medium, hard] = levels.map(l => new Round(l).notes);
+const original = new Round(preview).notes;
+const opening = notes => notes.filter(n => n.time < 10);
+const rest = notes => notes.filter(n => n.time >= 10);
+assert.deepEqual(opening(easy), opening(original));
+assert.deepEqual(rest(hard), rest(original));
+assert.deepEqual([easy, medium, hard].map(n => opening(n).length), [8, 11, 18]);
+assert.deepEqual([easy, medium, hard].map(n => n.length), [17, 30, 58]);
+for (const notes of [medium, hard]) {
+  assert.equal(notes[0].time, 2.028);
+  assert.equal(notes[1].time, 2.528);
+  for (const note of opening(notes)) {
+    const beat = (note.time - preview.offset) * preview.bpm / 60;
+    assert.ok(Math.abs(beat - Math.round(beat)) < 1e-8);
+  }
+}
+assert.equal(new Set(opening(hard).map(n => n.time)).size, 16);
 for (const [i, notes] of [easy, medium].entries()) {
   assert.ok(notes.at(-1).time < levels[i].duration - HIT_WINDOW);
   assert.equal(new Set(notes.map(n=>n.time)).size,notes.length);
   for (const [j,n] of notes.entries()) {
-    assert.ok(original.some(o=>o.time === n.time && o.key === n.key));
+    if (i === 0 || n.time >= 10)
+      assert.ok(original.some(o=>o.time === n.time && o.key === n.key));
     if (n.time>=10 && i===0) assert.ok(n.time-notes[j-1].time>=.95);
-    if (n.time>=10 && i===1) assert.ok(n.time-notes[j-2].time>=1.45);
+    if (j>=2 && i===1) assert.ok(n.time-notes[j-2].time>=1.45);
   }
 }
-console.log("Level note counts",easy.length,medium.length,original.length);
+console.log("Level note counts",easy.length,medium.length,hard.length);

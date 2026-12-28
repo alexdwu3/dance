@@ -214,7 +214,20 @@ export function fromChart(
   return { title, artist, bpm, offset, duration, audio, notes };
 }
 
-// Keep chart timestamps intact. Easier levels omit notes instead of slowing the song.
+// Higher levels use their own opening phrase, then rejoin the existing chart.
+// Count backwards from the first main-section beat so the join stays in time.
+function withOpening(song: Song, pattern: string[]): Song {
+  const tail = song.notes.filter(([beat]) => song.offset + beat * 60 / song.bpm >= 10);
+  if (!tail.length) return song;
+  const endBeat = Math.ceil((10 - song.offset) * song.bpm / 60 - 1e-8);
+  const notes: Song["notes"] = [];
+  for (const [i, keys] of pattern.entries()) {
+    const beat = endBeat - pattern.length + i;
+    if (keys && song.offset + beat * 60 / song.bpm >= 1.8) notes.push([beat, keys]);
+  }
+  return { ...song, notes: [...notes, ...tail] };
+}
+
 export function buildLevels(full: Song): Song[] {
   function singles(seconds: number, easy: boolean): Song {
     const duration = Math.min(seconds, full.duration);
@@ -239,5 +252,14 @@ export function buildLevels(full: Song): Song[] {
     }
     return { ...full, notes, duration };
   }
-  return [singles(20, true), singles(25, false), full];
+  // Each entry is one beat. Empty entries give a rest between pairs.
+  const medium = withOpening(singles(25, false), [
+    "D", "R", "", "U", "L", "", "D", "R",
+    "", "D", "U", "", "L", "R", "", "U",
+  ]);
+  const hard = withOpening(full, [
+    "L", "R", "D", "U", "LR", "D", "L", "R",
+    "U", "D", "R", "L", "DU", "R", "D", "U",
+  ]);
+  return [singles(20, true), medium, hard];
 }
