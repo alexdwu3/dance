@@ -14,9 +14,37 @@ assert.equal(test.hit("R", test.notes[1].time - 0.23), "");
 assert.equal(test.miss(test.notes[1].time + 0.22), true);
 assert.equal(test.combo, 0);
 assert.throws(() => new Round({ ...song, notes: [[3, "Z"]] }));
+
+import { EARLY_WINDOW, LATE_WINDOW, PERFECT_WINDOW, judgeOffset } from "./game.ts";
+assert.equal(EARLY_WINDOW, HIT_WINDOW);
+assert.equal(LATE_WINDOW, HIT_WINDOW);
+assert.equal(judgeOffset(0), "Perfect");
+assert.equal(judgeOffset(-0.04), "Perfect");
+assert.equal(judgeOffset(0.04), "Perfect");
+assert.equal(judgeOffset(-0.15), "Good");
+assert.equal(judgeOffset(0.15), "Good");
+assert.equal(judgeOffset(-(EARLY_WINDOW + 0.01)), "");
+assert.equal(judgeOffset(LATE_WINDOW + 0.01), "");
+
+const timing = new Round(song);
+const [earlyNote, onTime, lateNote, missNote, holdNote] = timing.notes;
+assert.equal(timing.hit(earlyNote.key, earlyNote.time - 0.15), "Good");
+assert.equal(timing.hit(onTime.key, onTime.time), "Perfect");
+assert.equal(timing.miss(lateNote.time + 0.12), false);
+assert.equal(timing.hit(lateNote.key, lateNote.time + 0.15), "Good");
+assert.equal(timing.hit(lateNote.key, lateNote.time + 0.15), "");
+assert.equal(timing.miss(missNote.time + LATE_WINDOW - 0.01), false);
+assert.equal(missNote.done, false);
+assert.equal(timing.hit(missNote.key, missNote.time + LATE_WINDOW + 0.03), "Miss");
+assert.equal(missNote.done, true);
+assert.equal(timing.combo, 0);
+assert.equal(timing.miss(holdNote.time + LATE_WINDOW - 0.01), false);
+assert.equal(holdNote.done, false);
+assert.equal(timing.hit(holdNote.key, holdNote.time + 0.16), "Good");
+assert.equal(timing.hits, 4);
 console.log(
   round.notes.length,
-  "notes including chords passed. Late, early, duplicate and invalid notes checked.",
+  "notes including chords passed. Early, on-time, slightly late, and missed notes checked.",
 );
 
 import {fromChart, fadeStart, lastNoteTime, isRemoteAudio, HIT_WINDOW} from "./game.ts";

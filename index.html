@@ -48,8 +48,13 @@
         <div>Score <b id="score">00000</b></div>
         <div>Combo <b id="combo">0</b></div>
       </div>
+      <p id="tune"></p>
       <div id="progress"></div>
       <button id="skip">skip to portfolio</button>
+      <div id="paused" hidden>
+        <b>Paused</b>
+        <span>Esc to resume</span>
+      </div>
       <div id="end">
         <output id="summary"></output>
         <div class="actions">
@@ -59,6 +64,7 @@
         </div>
       </div>
     </main>
+    <button id="pause" aria-label="Pause" hidden>Pause</button>
     <button id="sound" aria-label="Mute audio">
       <svg
         viewBox="0 0 24 24"
