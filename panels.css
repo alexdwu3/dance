@@ -188,6 +188,11 @@ article .bio h2 {
 @media(min-width:601px) {
   .gallery button:nth-child(4) { grid-area:3/2/5/3; aspect-ratio:auto; position:relative }
   .gallery button:nth-child(4) img { position:absolute; inset:0 }
+  .gallery button:nth-child(8) { grid-column:1/-1; aspect-ratio:4/3 }
+  .gallery button:nth-child(9),
+  .gallery button:nth-child(10) { aspect-ratio:auto; align-self:start }
+  .gallery button:nth-child(9) img,
+  .gallery button:nth-child(10) img { height:auto }
 }
 #viewer { width:min(96vw,1150px); padding:12px; background:#030530 }
 #viewer nav { display:flex; align-items:center; gap:8px }

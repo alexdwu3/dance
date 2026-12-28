@@ -24,6 +24,9 @@ export const photos = [
   ["2", "Boats near the shore"],
   ["6", "Ferris wheel at dusk"],
   ["1", "Sunset over the ocean"],
+  ["7", "Crossing toward Chinese Hispanic Grocery at night"],
+  ["8", "Vintage lace gown reflected in an ornate gilt mirror"],
+  ["9", "Two friends walking at night sharing a grocery bag"],
 ].map(([id,alt]) => ({src: `./gallery/${id}.webp`, alt}));
 
 export const pages = [
