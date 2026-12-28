@@ -1,4 +1,4 @@
-# Alexander Wu • Rhythm portfolio
+# Dance
 
 Use Node 24. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm run build` before releasing. Serve dist/ over HTTP. For GitHub Pages, upload the contents of dist/ as the Pages artifact, keeping index.html at the root. Relative paths work under a project subdirectory such as `/dance/`. The bundled résumé is the public version without a phone number.
 
@@ -32,3 +32,14 @@ GET /charts returns one snapshot of current overrides. GET /charts?level=1 retur
 GET and POST /scores?level=1&revision=0 target the bundled chart. Omit revision for the latest leaderboard. Tap times and directions determine which scores are comparable. Scores remain self-reported. Existing scores belong to the original board.
 
 When replacing bundled songs or editing the original files in Git, run `node charts/catalog.mjs` from the repo root to produce the metadata for worker/catalog.json in the separately hosted backend. Review existing published overrides and archive incompatible rankings before replacing a track. Publishing from the editor needs no catalog update.
+
+## Portfolio acceptance checklist
+
+- Landing shows Dance and Explore portfolio. Keep the name, role and availability on the portfolio hub.
+- Dance explains WASD, arrows and touch before playback. Keep the direct portfolio path available during play.
+- After a song, briefly show the score and turn the four targets into navigation. Keep next level, replay, score submission and track info optional.
+- Up opens the personal greeting, 2026 highlights, NYC or remote senior engineering availability, contact links and the real photo of Ruby and Juju. No duplicate About heading.
+- Left combines work history, education and the public résumé. Keep the five-person team size consistent in the PDF and on screen. Omit private contact details from the public PDF.
+- Right features Crate and Dance, including source and playback links for Dance.
+- Down opens the seven portfolio photos in a scrollable gallery. Check full-size navigation and Escape.
+- Test the hub and dialogs with keyboard, pointer and touch at desktop and mobile sizes.

@@ -236,7 +236,8 @@ body:not([data-page="intro"]) #intro {
 #center,
 .target,
 .note,
-h1 {
+#profile,
+#recap {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -455,7 +456,7 @@ h1 {
   bottom: 1.2dvh;
   font-size: 15px;
 }
-output {
+#summary {
   display: block;
   font-size: clamp(11px, 1.1vw, 16px);
   text-shadow: 1px 1px 3px navy;
@@ -521,59 +522,6 @@ footer {
 }
 a {
   text-underline-offset: 4px;
-}
-object {
-  width: 100%;
-  height: 60dvh;
-  margin-top: 24px;
-}
-.cats {
-  height: 86px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(transparent, #535fff);
-  border-radius: 50px;
-}
-.cat {
-  position: absolute;
-  bottom: 0;
-  width: 76px;
-  animation: chase 12s infinite;
-}
-.Juju {
-  animation-delay: -0.8s;
-  bottom: 6px;
-}
-@keyframes chase {
-  0%,
-  18%,
-  100% {
-    left: 0;
-  }
-  38%,
-  60% {
-    left: calc(100% - 78px);
-  }
-  37%,
-  53%,
-  85% {
-    translate: 0 0;
-  }
-  33%,
-  49%,
-  81% {
-    translate: 0 -14px;
-  }
-  0%,
-  40%,
-  91%,
-  100% {
-    scale: 1 1;
-  }
-  41%,
-  90% {
-    scale: -1 1;
-  }
 }
 @media (max-aspect-ratio: 1/1) {
   #scene:before {
@@ -826,7 +774,7 @@ article { font-weight:500; }
 }
 #summary:empty { display:none; }
 .actions { display:flex; gap:clamp(8px, 1.3vw, 18px); }
-.actions :is(#levels, #again, #next) {
+.actions :is(#levels, #again) {
   padding: 0 clamp(14px, 2.2vw, 34px);
   min-height: clamp(46px, 6.4dvh, 62px);
   font: italic 700 clamp(17px, 1.65vw, 23px) "Chakra Petch", sans-serif;
@@ -838,11 +786,6 @@ article { font-weight:500; }
   background: #040a68e8;
   transition: transform .18s, box-shadow .18s;
 }
-.actions #next {
-  background: linear-gradient(#ecffff, #73edff 68%, #35c5fb);
-  color: #050949;
-  box-shadow: 0 3px #1461bb;
-}
 .actions button:hover { transform:translateY(-3px); }
 .actions button:active { transform:translateY(1px); }
 @media(max-height:700px) {
@@ -853,7 +796,7 @@ article { font-weight:500; }
   [data-page="menu"] #board { bottom: 70px; --r: 22dvh; }
   [data-page="menu"] #end { display:flex; justify-content:center; width:96vw; gap:10px; }
   #summary:not(:empty) { max-width: 230px; font-size:12px; }
-  .actions :is(#again,#next) { font-size:15px; padding: 0 12px; min-height:42px; }
+  .actions :is(#again,#levels) { font-size:15px; padding: 0 12px; min-height:42px; }
   [data-page="menu"] :is(.dirU,.dirD) em { top:50%; bottom:auto; left:110%; translate:0 -50%; }
 }
 @media(max-width: 420px) {
@@ -951,7 +894,7 @@ dialog.picker {
 }
 .saveNote[hidden] { display:none; }
 @media(max-width:520px){
-  .actions :is(#again,#next,#levels){font-size:14px; padding:0 10px}
+  .actions :is(#again,#levels){font-size:14px; padding:0 10px}
   .rank {padding:12px}
   .saveScore { padding:12px; gap:10px; }
   .saveLead { font-size:15px; }
@@ -1066,3 +1009,53 @@ dialog.picker.results {
 #timing { max-width: 32ch; margin: 0 auto 24px; line-height: 1.45; }
 #timing strong { color: var(--accent); }
 #continue-dance { min-width: 55%; }
+
+/* The same targets stay on screen as the score gives way to the portfolio. */
+#profile,#recap { text-align:center; pointer-events:none; }
+#profile { width:48vw; opacity:0; visibility:hidden; transition:opacity .45s }
+#profile h1 { font-size:min(4.5vw,6.2dvh) }
+#profile strong {
+  display:block;
+  color:#a2ffff;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  margin:12px 0 8px;
+  font:italic 700 clamp(11px,1.3vw,19px) "Chakra Petch",sans-serif;
+}
+#profile span { font-size:clamp(13px,1.25vw,18px); line-height:1.22; display:block }
+#recap:not([hidden]) {
+  background:#040663ce;
+  padding:12px 18px;
+  font:italic 700 clamp(15px,2vw,28px)/1.45 "Chakra Petch",sans-serif;
+  white-space:pre;
+}
+[data-page="menu"] #board:has(#recap[hidden]) #profile { opacity:1; visibility:visible }
+[data-page="menu"]:has(#recap:not([hidden])) :is(em,#end) { opacity:0; visibility:hidden }
+[data-page="menu"] #board { bottom:clamp(60px,9dvh,90px) }
+[data-page="menu"] #end { transition:opacity .4s }
+.actions :is(#again,#levels) {
+  font-size:clamp(14px,1.35vw,19px);
+  padding:0 clamp(10px,1.4vw,22px);
+  min-height:44px;
+  border-color:#bddaff80;
+}
+@media(max-width:760px), (max-aspect-ratio:1/1) {
+  #profile h1 { font-size:min(6vw,6dvh) }
+  #profile strong { font-size:clamp(10px,2.6vw,15px); letter-spacing:0 }
+  #profile span { font-size:clamp(12px,2.5vw,16px) }
+  [data-page="menu"] .dirL em { width:29vw; min-width:0; white-space:normal; font-size:clamp(13px,3vw,17px); padding:6px 2px; translate:-46% 6px }
+  [data-page="menu"] .dirR em { min-width:0; padding:6px 4px; translate:-53% 6px }
+  #recap:not([hidden]) { padding:8px; font-size:clamp(13px,3vw,17px) }
+}
+@media(max-height:530px) {
+  #profile strong { margin:4px 0; font-size:11px }
+  #profile span { font-size:12px }
+  .actions :is(#levels,#again) { min-height:38px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #profile,[data-page="menu"] :is(#board,.target,em,#end,h1) { transition:none }
+}
+@media(max-width:380px) {
+  [data-page="menu"] .dirL em { translate:-42% 6px }
+  #recap:not([hidden]) { font-size:11px; padding:5px }
+}

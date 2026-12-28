@@ -1,12 +1,12 @@
 import "./panels.css";
 
-export const labels = ["About Alex", "Work Experience", "Projects", "Résumé"];
+export const labels = ["About Alex", "Experience & Résumé", "Projects", "Gallery"];
 const link = (href: string, name: string) =>
   `<a href="${href}" target="_blank" rel="noopener">${name} ↗</a>`;
 
 const jobs = [
   ["AT&T", "Jan 2024 – Present", "Senior Software Engineer",
-    "I lead a team building tools that help developers ship software. Our Backstage and GitHub Actions templates standardized builds, security scans and artifact publishing for <strong>50% of AT&T applications.</strong>",
+    "I lead a team of five engineers building tools that help developers ship software. Our Backstage and GitHub Actions templates standardized builds, security scans and artifact publishing for <strong>50% of AT&T applications.</strong>",
     "I launched a release portal that checks deployment policies and led the first rollout of a new CI/CD platform. This work earned <strong>two AT&T Connection Awards.</strong>"],
   ["AT&T", "Jul 2023 – Jan 2024", "Software Engineer",
     "I built an Angular interface that showed developers which artifacts violated policy, alongside scan results and code quality metrics."],
@@ -16,21 +16,34 @@ const jobs = [
     "I shipped analytics dashboards that helped a hiring startup grow monthly revenue from $0 to $11K in three months."],
 ];
 
+export const photos = [
+  ["0", "Sunset on the beach"],
+  ["3", "Runners in the mist at Daytona"],
+  ["4", "Browsing a record store"],
+  ["5", "Ruby and Juju on a checkered rug"],
+  ["2", "Boats near the shore"],
+  ["6", "Ferris wheel at dusk"],
+  ["1", "Sunset over the ocean"],
+].map(([id,alt]) => ({src: `./gallery/${id}.webp`, alt}));
+
 export const pages = [
   `<div class="folio bio">
-    <div class="portrait" role="img" aria-label="Alex DJing outdoors"></div>
-    <small>AT&T &nbsp; / &nbsp; Atlanta, GA</small>
-    <h3>Senior Software Engineer</h3>
-    <p>I’m Alex. I lead a team building tools that help developers ship software.</p>
-    <p>Outside work, I DJ house and UK garage, make beats in Ableton and race triathlons.</p>
-    <footer>${link("mailto:alexdwu3@gmail.com","Email")} ${link("https://github.com/alexdwu3","GitHub")} ${link("https://www.linkedin.com/in/alexdwu3/","LinkedIn")}</footer>
+    <div>
+      <h2>hey, i'm alex :)</h2>
+      <p>I'm a software engineer with a bunch of hobbies.</p>
+      <p>In 2026, I started leading a team of five engineers, started DJing, ran a mile in under six minutes, and went to 45 shows and festivals.</p>
+      <p class="opening">I'm open to senior software engineering roles in NYC or remote.</p>
+      <footer>${link("mailto:alexdwu3@gmail.com","Email")} ${link("https://github.com/alexdwu3","GitHub")} ${link("https://www.linkedin.com/in/alexdwu3/","LinkedIn")}</footer>
+    </div>
+    <figure><img src="./gallery/5.webp" alt="Two black cats curled up together on a checkered rug" /><figcaption>Ruby &amp; Juju, my two cats</figcaption></figure>
   </div>`,
   `<div class="folio experience">
-    ${jobs.map(([company,date,title,...copy],i)=>`
-      <details ${i===0?"open":""}>
-        <summary><span><small>${company} &nbsp; / &nbsp; ${date}</small>${title}</span></summary>
+    <footer><a href="./Alexander_Wu_Resume.pdf" download>Download résumé ↓</a> ${link("./Alexander_Wu_Resume.pdf","Open PDF")}</footer>
+    ${jobs.map(([company,date,title,...copy])=>`
+      <section><small>${company} &nbsp; / &nbsp; ${date}</small><h3>${title}</h3>
         ${copy.map(text=>`<p>${text}</p>`).join("")}
-      </details>`).join("")}
+      </section>`).join("")}
+    <section><small>University of Wisconsin–Madison · Dec 2022</small><h3>BS in Computer Sciences</h3><p>Letters &amp; Sciences Honors Program</p></section>
   </div>`,
   `<div class="folio projects">
     <section>
@@ -48,15 +61,7 @@ export const pages = [
       </div>
     </section>
   </div>`,
-  `<div class="folio resume">
-    <footer><a href="./Alexander_Wu_Resume.pdf" download>Download PDF ↓</a> ${link("./Alexander_Wu_Resume.pdf","Open PDF")}</footer>
-    <object type="application/pdf" data="./Alexander_Wu_Resume.pdf" aria-label="Alexander Wu résumé">
-      <div class="summary">
-        <small>Alexander Wu · AT&amp;T</small><h3>Senior Software Engineer</h3>
-        <p>${jobs[0][3]}</p>
-        <small>Skills</small><p>JavaScript, TypeScript, Python, Java, SQL, React, Angular, Spring, GitHub Actions, Backstage, Kubernetes, Azure</p>
-        <small>Education</small><p>BS in Computer Sciences, University of Wisconsin–Madison</p>
-      </div>
-    </object>
+  `<div class="folio gallery">
+    ${photos.map(({src,alt},i)=>`<button data-photo="${i}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`).join("")}
   </div>`,
 ];

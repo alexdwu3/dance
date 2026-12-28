@@ -8,7 +8,7 @@ import { levels as catalog, loadPublishedCharts } from "./levels";
 import order from "./level-order.json";
 import {picker} from "./picker";
 import { Music, Round, fitsClip, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
-import { pages, labels } from "./content";
+import { pages, labels, photos } from "./content";
 const el = (id: string) => document.getElementById(id)!;
 const body = document.body,
   dialog = document.querySelector("dialog")!,
@@ -54,8 +54,28 @@ const targets = [...keys].map((key, i) => {
   el("targets").append(b);
   return b;
 });
+const viewer = el("viewer") as HTMLDialogElement;
+let photoIndex = 0;
+function showPhoto(index: number) {
+  photoIndex = (index + photos.length) % photos.length;
+  const image = el("full-photo") as HTMLImageElement;
+  Object.assign(image, photos[photoIndex]);
+  el("position").textContent = `${photoIndex + 1} / ${photos.length}`;
+  if (!viewer.open) viewer.showModal();
+}
+el("gallery-back").onclick = () => viewer.close();
+el("previous-photo").onclick = () => showPhoto(photoIndex - 1);
+el("next-photo").onclick = () => showPhoto(photoIndex + 1);
+viewer.onkeydown = (event) => {
+  if (event.key === "ArrowLeft") showPhoto(photoIndex - 1);
+  if (event.key === "ArrowRight") showPhoto(photoIndex + 1);
+};
 function openPage(i: number) {
-  article.innerHTML = "<h2>" + labels[i] + "</h2>" + pages[i];
+  el("recap").hidden = true;
+  article.innerHTML = (i === 0 ? "" : "<h2>" + labels[i] + "</h2>") + pages[i];
+  article.querySelectorAll<HTMLButtonElement>("[data-photo]").forEach(button => {
+    button.onclick = () => showPhoto(Number(button.dataset.photo));
+  });
   dialog.setAttribute("aria-label", labels[i]);
   dialog.showModal();
   dialog.scrollTop = 0;
@@ -97,7 +117,7 @@ function waitForCharts(resume: () => void) {
     if (pending !== seq) return;
     el("dance").removeAttribute("aria-busy");
     el("chart-status").textContent = "";
-    if (state() === "menu") el("again").textContent = "Play again";
+    if (state() === "menu") el("again").textContent = "Dance →";
     if (!dialog.open) resume();
   });
   return true;
@@ -160,8 +180,7 @@ function finish(completed = false, error = false) {
     return;
   }
   page("menu");
-  el("next").hidden = !completed;
-  el("next").textContent = level === levels.length - 1 ? "↺ Level 1" : "Next level →";
+  el("recap").hidden = true;
   el("lanes").replaceChildren();
   el("judge").textContent = "";
   targets.forEach((b, i) => b.setAttribute("aria-label", labels[i]));
@@ -173,18 +192,24 @@ function finish(completed = false, error = false) {
       best = Math.max(best, Number(localStorage.getItem(key)) || 0);
       localStorage.setItem(key, String(best));
     } catch {}
-    text = `Level ${level + 1} · ${round.score.toLocaleString("en-US")} (${round.percentage}) · ${round.max}× combo · Best ${best}`;
+    const recap = el("recap");
+    recap.textContent = `Level ${level + 1} complete\n${round.score.toLocaleString("en-US")} (${round.percentage})\n${round.max}× combo · Best ${best}`;
+    recap.hidden = false;
+    const finishedRun = seq;
+    setTimeout(() => {
+      if (seq === finishedRun) recap.hidden = true;
+    }, 1600);
   }
   el("summary").textContent = text;
-  el("again").textContent = completed
-    ? "↻  Play again"
-    : error
-      ? "↻  Try again"
-      : `▶  Dance · Level ${level + 1}`;
+  const next = (level + 1) % levels.length;
+  el("again").textContent = completed ? `Play level ${next + 1} →` : error ? "Try again" : "Dance →";
   el("dance").removeAttribute("aria-busy");
-  el("again").onclick = () => start(level);
+  el("again").onclick = completed ? () => start(next) : error ? () => start(level) : dance;
   lastScore = completed ? round.score : 0;
-  if (completed) picker(levels, level, start, lastScore, runId, true);
+  el("levels").textContent = completed ? "Leaderboard & replay" : "Levels & leaderboard";
+  el("levels").onclick = completed
+    ? () => picker(levels, level, start, lastScore, runId, true)
+    : () => selectLevel();
 }
 el("skip").onclick = () => finish();
 el("pause").onclick = () => setPaused(!paused);
@@ -193,9 +218,7 @@ function selectLevel(selected = level) {
   if (!waitForCharts(() => selectLevel(selected)))
     picker(levels,selected,start,selected === level ? lastScore : 0,runId);
 }
-el("levels").onclick = () => selectLevel();
 el("dance").onclick = dance;
-el("next").onclick = () => start((level + 1) % levels.length);
 async function start(index = 0) {
   if (active || el("dance").hasAttribute("aria-busy")) return;
   if (waitForCharts(() => start(index))) return;
@@ -204,7 +227,7 @@ async function start(index = 0) {
   level = index;
   song = levels[level];
   el("level").textContent = String(level + 1);
-  el("next").hidden = true;
+  el("recap").hidden = true;
   const id = ++seq;
   el("dance").setAttribute("aria-busy", "true");
   el("again").textContent = "Loading…";
