@@ -110,11 +110,18 @@ try {
   if (Number.isInteger(saved) && saved >= 1 && saved <= levels.length)
     highest = saved - 1;
 } catch {}
+const controls = el("controls") as HTMLDialogElement;
 function dance() {
-  if (dialog.open) return;
+  if (dialog.open || controls.open || active || el("dance").hasAttribute("aria-busy")) return;
+  el("continue-dance").textContent = highest < 0 ? "Start →" : "Choose level →";
+  controls.showModal();
+}
+el("close-controls").onclick = () => controls.close();
+el("continue-dance").onclick = () => {
+  controls.close();
   if (highest < 0) start(0);
   else selectLevel(highest);
-}
+};
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
 if (!testing) music.preload(song.audio);
@@ -374,7 +381,7 @@ function press(i: number, stamp?: number) {
       );
 }
 window.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.altKey || e.ctrlKey || dialog.open) return;
+  if (e.metaKey || e.altKey || e.ctrlKey || controls.open || dialog.open) return;
   if (e.key === "Escape" && state() === "play") {
     e.preventDefault();
     if (!e.repeat) setPaused(!paused);
