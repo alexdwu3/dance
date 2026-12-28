@@ -367,7 +367,7 @@ em {
   width: 100%;
   height: 100%;
   rotate: var(--rot);
-  background: center / contain no-repeat url("./arrow.webp");
+  background: center / contain no-repeat url("./arrow-note.webp");
   filter: drop-shadow(0 0 8px #ffb09859);
 }
 .note .glyph::after {
@@ -376,8 +376,8 @@ em {
   inset: 0;
   background: #ffb7a4;
   mix-blend-mode: color;
-  -webkit-mask: center / contain no-repeat url("./arrow.webp");
-  mask: center / contain no-repeat url("./arrow.webp");
+  -webkit-mask: center / contain no-repeat url("./arrow-note.webp");
+  mask: center / contain no-repeat url("./arrow-note.webp");
 }
 .burst,.spark {
   position:absolute;
