@@ -1048,10 +1048,11 @@ dialog.picker.results {
 .picker.results .saveScore { gap: 8px; margin: 6px 0 10px; padding: 10px 12px 12px; }
 .picker.results .initials input { height: 60px; font-size: 28px; }
 .picker.results .standing { padding: 2px 0; }
-#accuracy, .resultAccuracy {color:var(--accent)}
-#accuracy {min-width:1.9em}
+#percentage, .resultPercent {color:var(--accent)}
+#percentage {font-size:.78em}
+#hud b {white-space:nowrap}
 .picker.results h2:not([hidden]) {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
-.resultAccuracy {font-size:clamp(16px,4vw,22px);letter-spacing:0;white-space:nowrap}
+.resultPercent {font-size:.7em;letter-spacing:0;white-space:nowrap}
 @media (max-width: 540px){
   #hud {top:12px;left:3vw;gap:clamp(6px,2vw,12px);font-size:clamp(9px,2.5vw,11px);letter-spacing:.035em}
   #hud b {font-size:clamp(21px,6.4vw,30px);letter-spacing:0}

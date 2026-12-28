@@ -45,18 +45,19 @@ export function fadeStart(duration: number, lastHitTime: number) {
     Math.max(duration - FADE_SECONDS, lastHitTime + HIT_WINDOW),
   );
 }
+const PERFECT_POINTS = 1000;
+export function scorePercent(score: number, arrows: number) {
+  const maximum = arrows * PERFECT_POINTS;
+  if (score === maximum) return "100%";
+  return Math.min(99.9, Math.round(1000 * score / maximum) / 10) + "%";
+}
 export class Round {
   score = 0;
   combo = 0;
   max = 0;
   hits = 0;
-  get accuracy() {
-    const judged = this.notes.filter(note => note.done).length;
-    return judged ? this.score / (judged * 10) : null;
-  }
-  get accuracyLabel() {
-    const value = this.accuracy;
-    return value === null ? "—" : Number(value.toFixed(1)) + "%";
+  get percentage() {
+    return scorePercent(this.score, this.notes.length);
   }
   notes: { time: number; key: string; done: boolean }[];
   constructor(song: Song) {
@@ -106,7 +107,7 @@ export class Round {
     this.max = Math.max(this.max, ++this.combo);
     this.hits++;
     const rating = judgeOffset(t - n.time);
-    this.score += rating === "Perfect" ? 1000 : 650;
+    this.score += rating === "Perfect" ? PERFECT_POINTS : 650;
     return rating;
   }
 }

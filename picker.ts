@@ -1,6 +1,12 @@
 import order from "./level-order.json";
 import {revisions} from "./levels";
-import type {Song} from "./game";
+import {scorePercent, type Song} from "./game";
+const arrowCount = (song:Song) => song.notes.reduce((sum,n)=>sum+n[1].length,0);
+function scoreLabel(points:number, song:Song) {
+  const arrows=arrowCount(song);
+  const label=points.toLocaleString("en-US");
+  return points>arrows*1000 ? label : label+" ("+scorePercent(points,arrows)+")";
+}
 import featuredSong from "./featured-song.json";
 import {renderTrackAbout} from "./track-info";
 import {isCompleteInitials, isLetterInitials, normalizeInitialChar, takeInitials} from "./initials";
@@ -17,10 +23,10 @@ async function scores(level:number, entry?:Row):Promise<Row[]> {
   if(!Array.isArray(data)) throw Error();
   return data;
 }
-function initialsForm(score:number, save:(initials:string)=>void){
+function initialsForm(score:number, song:Song, save:(initials:string)=>void){
   const form=document.createElement("form");
   form.className="saveScore";
-  form.innerHTML=`<p class="saveLead"><span>Top 5</span><b>${score.toLocaleString("en-US")} pts</b></p>
+  form.innerHTML=`<p class="saveLead"><span>Top 5</span><b>${scoreLabel(score,song)}</b></p>
     <div class="initials" role="group" aria-label="Three initials">
       <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="First initial">
       <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Second initial">
@@ -76,7 +82,7 @@ function initialsForm(score:number, save:(initials:string)=>void){
   queueMicrotask(()=>inputs[0].focus());
   return form;
 }
-export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false, accuracy=""){
+export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false){
   const dialog=document.querySelector("dialog")!;
   const article=document.querySelector("article")!;
   dialog.classList.add("picker");
@@ -111,7 +117,7 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     const song=songs[i];
     get(".tune").textContent=song.title+" — "+song.artist;
     const meta=document.createElement("div");
-    meta.textContent=song.duration+" SEC   /   "+song.notes.reduce((sum,n)=>sum+n[1].length,0)+" ARROWS";
+    meta.textContent=song.duration+" SEC   /   "+arrowCount(song)+" ARROWS";
     get(".tune").append(meta);
     get(".launch").textContent="Play "+(i+1)+" →";
     get(".launch").onclick=()=>{dialog.close();start(i)};
@@ -128,13 +134,13 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
         results.replaceChildren();
         const place=rows.findIndex(r=>r.run===run);
         if(score && place<0 && !submitted && (rows.length<5 || score>rows[4].points)){
-          results.append(initialsForm(score, (initials)=>refresh({initials,points:score,run})));
-        } else if(score) results.append(place>=0?"Saved · #"+(place+1):"Your score · "+score);
+          results.append(initialsForm(score, song, (initials)=>refresh({initials,points:score,run})));
+        } else if(score) results.append(place>=0?"Saved · #"+(place+1):"Your score · "+scoreLabel(score,song));
         for(let n=0;n<5;n++){
           const row=document.createElement("div");
           row.className="standing";
           if(place===n) row.classList.add("mine");
-          for(const value of ["0"+(n+1),rows[n]?.initials??"—",rows[n]?.points.toLocaleString("en-US")??"—"]){
+          for(const value of ["0"+(n+1),rows[n]?.initials??"—",rows[n]?scoreLabel(rows[n].points,song):"—"]){
             const cell=document.createElement("span");
             cell.textContent=value;
             row.append(cell);
@@ -180,9 +186,9 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     const final = current === songs.length - 1;
     dialog.setAttribute("aria-label", "Level results");
     const percent = document.createElement("span");
-    percent.className = "resultAccuracy";
-    percent.textContent = accuracy + " accuracy";
-    get("h2").replaceChildren(points.toLocaleString("en-US") + " pts", percent);
+    percent.className = "resultPercent";
+    percent.textContent = "(" + scorePercent(points,arrowCount(played)) + ")";
+    get("h2").replaceChildren(points.toLocaleString("en-US"), percent);
     get(".choices").hidden = get(".selection").hidden = true;
     get(".played .tune").textContent = played.title + " — " + played.artist;
     get(".played").hidden = false;

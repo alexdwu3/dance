@@ -159,7 +159,7 @@ function finish(completed = false, error = false) {
   if (completed) round.miss(Infinity);
   if (testing) {
     parent.postMessage({type:"chart-result",message:error ? "Could not play this audio." :
-      completed ? round.score+" pts · "+round.accuracyLabel+" accuracy · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
+      completed ? round.score.toLocaleString("en-US")+" ("+round.percentage+") · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
     return;
   }
   page("menu");
@@ -176,7 +176,7 @@ function finish(completed = false, error = false) {
       best = Math.max(best, Number(localStorage.getItem(key)) || 0);
       localStorage.setItem(key, String(best));
     } catch {}
-    text = `Level ${level + 1} · ${round.score} pts · ${round.accuracyLabel} accuracy · ${round.max}× combo · Best ${best}`;
+    text = `Level ${level + 1} · ${round.score.toLocaleString("en-US")} (${round.percentage}) · ${round.max}× combo · Best ${best}`;
   }
   el("summary").textContent = text;
   el("again").textContent = completed
@@ -187,7 +187,7 @@ function finish(completed = false, error = false) {
   el("dance").removeAttribute("aria-busy");
   el("again").onclick = () => start(level);
   lastScore = completed ? round.score : 0;
-  if (completed) picker(levels, level, start, lastScore, runId, true, round.accuracyLabel);
+  if (completed) picker(levels, level, start, lastScore, runId, true);
 }
 el("skip").onclick = () => finish();
 el("pause").onclick = () => setPaused(!paused);
@@ -304,8 +304,8 @@ async function start(index = 0) {
   }
 }
 function paint(word = "") {
-  el("score").textContent = String(round.score).padStart(5, "0");
-  el("accuracy").textContent = round.accuracyLabel;
+  el("score").textContent = round.score.toLocaleString("en-US");
+  el("percentage").textContent = "(" + round.percentage + ")";
   el("combo").textContent = round.combo + "×";
   const label = el("judge");
   clearTimeout(judgement);
