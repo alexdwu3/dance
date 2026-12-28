@@ -7,8 +7,20 @@ export type Song = {
   duration: number;
   notes: [number, string][];
 };
-export const HIT_WINDOW = 0.2;
+// DDR-style grading: Perfect near the beat, Good on either side, Miss only
+// after the note leaves the late window. 180 ms keeps late taps hittable
+// without letting a press land on the neighbouring step at 180 BPM.
+export const PERFECT_WINDOW = 0.095;
+export const HIT_WINDOW = 0.18;
+export const EARLY_WINDOW = HIT_WINDOW;
+export const LATE_WINDOW = HIT_WINDOW;
 export const FADE_SECONDS = 0.6;
+export function judgeOffset(delta: number) {
+  const offset = Math.abs(delta);
+  if (offset <= PERFECT_WINDOW) return "Perfect";
+  if (delta < 0 ? offset <= EARLY_WINDOW : offset <= LATE_WINDOW) return "Good";
+  return "";
+}
 export function isRemoteAudio(audio: string) {
   return /^https?:\/\//i.test(audio);
 }
@@ -46,7 +58,7 @@ export class Round {
           !Number.isFinite(n.time) ||
           !["U", "L", "R", "D"].includes(n.key) ||
           n.time < 1 ||
-          n.time > song.duration - 0.21,
+          n.time > song.duration - LATE_WINDOW - 0.01,
       )
     )
       throw Error("Invalid chart");
@@ -54,24 +66,28 @@ export class Round {
   miss(t: number) {
     let missed = false;
     for (const n of this.notes)
-      if (!n.done && t > n.time + HIT_WINDOW) {
+      if (!n.done && t > n.time + LATE_WINDOW) {
         n.done = missed = true;
         this.combo = 0;
       }
     return missed;
   }
   hit(key: string, t: number) {
-    this.miss(t);
+    const missed = this.miss(t);
     const n = this.notes
-      .filter((n) => !n.done && n.key === key && Math.abs(n.time - t) <= HIT_WINDOW)
+      .filter((n) => {
+        if (n.done || n.key !== key) return false;
+        const delta = t - n.time;
+        return delta < 0 ? -delta <= EARLY_WINDOW : delta <= LATE_WINDOW;
+      })
       .sort((a, b) => Math.abs(a.time - t) - Math.abs(b.time - t))[0];
-    if (!n) return "";
+    if (!n) return missed ? "Miss" : "";
     n.done = true;
     this.max = Math.max(this.max, ++this.combo);
     this.hits++;
-    const perfect = Math.abs(n.time - t) < 0.095;
-    this.score += perfect ? 1000 : 650;
-    return perfect ? "Perfect" : "Good";
+    const rating = judgeOffset(t - n.time);
+    this.score += rating === "Perfect" ? 1000 : 650;
+    return rating;
   }
 }
 export class Music {
@@ -132,10 +148,19 @@ export class Music {
     this.usingMedia = true;
     if (audio.error) throw Error("Preview unavailable");
   }
+  latency() {
+    const c = this.ctx;
+    if (!c) return 0;
+    return c.outputLatency || c.baseLatency || 0;
+  }
   time() {
-    if (this.usingMedia && this.media) return this.media.currentTime;
+    // Align judgment with heard audio. Media currentTime is the decode
+    // clock, so subtract output latency the same way buffer playback does.
+    const delay = this.latency();
+    if (this.usingMedia && this.media)
+      return Math.max(0, this.media.currentTime - delay);
     const c = this.ctx!;
-    return c.currentTime - this.start - (c.outputLatency || 0);
+    return c.currentTime - this.start - delay;
   }
   ended() {
     return !!(this.usingMedia && this.media?.ended);

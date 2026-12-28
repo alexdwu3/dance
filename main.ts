@@ -41,12 +41,12 @@ const targets = [...keys].map((key, i) => {
   b.onpointerdown = (e) => {
     if (active) {
       e.preventDefault();
-      press(i);
+      press(i, e.timeStamp);
     }
   };
   b.onclick = (e) => {
     if (state() === "menu") openPage(i);
-    else if (!e.detail) press(i);
+    else if (!e.detail) press(i, e.timeStamp);
   };
   el("targets").append(b);
   return b;
@@ -199,7 +199,7 @@ async function start(index = 0) {
     const notes = round.notes.map((n) => {
       const a = document.createElement("div");
       a.className = "note dir" + n.key;
-      a.innerHTML = '<svg viewBox="0 0 64 64"><path d="M29 7Q32 4 35 7L59 32Q62 36 57 37H43V54Q43 58 39 58H25Q21 58 21 54V37H7Q2 36 5 32Z"/></svg>';
+      a.innerHTML = '<span class="glyph"></span>';
       a.setAttribute("aria-hidden", "true");
       a.style.setProperty("--rot", angles[keys.indexOf(n.key)] + "deg");
       el("lanes").append(a);
@@ -296,12 +296,19 @@ function burst(target: HTMLElement, perfect: boolean) {
     ], {duration: 370, easing: "ease-out"}).onfinish = () => spark.remove();
   }
 }
-function press(i: number) {
+function heardTime(stamp?: number) {
+  const now = music.time();
+  if (!stamp) return now;
+  const delay = (performance.now() - stamp) / 1000;
+  return delay > 0 && delay < 0.2 ? now - delay : now;
+}
+function press(i: number, stamp?: number) {
   if (!active) return;
-  const word = round.hit(keys[i], music.time());
+  const t = heardTime(stamp);
+  const word = round.hit(keys[i], t);
   if (word) {
     paint(word);
-    if (!reduced.matches) burst(targets[i], word === "Perfect");
+    if (word !== "Miss" && !reduced.matches) burst(targets[i], word === "Perfect");
   }
   if (!reduced.matches)
     targets[i]
@@ -310,7 +317,7 @@ function press(i: number) {
         [
           {
             scale: ".93",
-            filter: word ? "brightness(1.09)" : "brightness(.9)",
+            filter: word && word !== "Miss" ? "brightness(1.09)" : "brightness(.9)",
           },
           { scale: "1" },
         ],
@@ -327,7 +334,7 @@ window.addEventListener("keydown", (e) => {
   if (i >= 0) {
     e.preventDefault();
     if (!e.repeat) {
-      if (active) press(i);
+      if (active) press(i, e.timeStamp);
       else if (state() === "menu") openPage(i);
     }
   } else if (

@@ -11,6 +11,56 @@ async function scores(level:number, entry?:Row):Promise<Row[]> {
   if(!Array.isArray(data)) throw Error();
   return data;
 }
+function initialsForm(score:number, save:(initials:string)=>void){
+  const form=document.createElement("form");
+  form.className="saveScore";
+  form.innerHTML=`<p class="saveLead"><span>Top 5</span><b>${score.toLocaleString("en-US")} pts</b></p>
+    <div class="initials" role="group" aria-label="Three initials">
+      <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="First initial">
+      <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Second initial">
+      <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Third initial">
+    </div>
+    <button type="submit">Save score</button>`;
+  const inputs=[...form.querySelectorAll<HTMLInputElement>("input")];
+  const letters=()=>inputs.map(input=>input.value).join("");
+  const fill=(value:string, from=0)=>{
+    const chars=value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,3-from).split("");
+    chars.forEach((char,i)=>{inputs[from+i].value=char});
+    inputs[Math.min(2, from+chars.length)]?.focus();
+  };
+  inputs.forEach((input,i)=>{
+    input.oninput=()=>{
+      const next=input.value.toUpperCase().replace(/[^A-Z]/g,"");
+      input.value=next.slice(-1);
+      if(input.value && i<2) inputs[i+1].focus();
+    };
+    input.onkeydown=e=>{
+      if(e.key==="Backspace" && !input.value && i>0){
+        inputs[i-1].focus();
+        inputs[i-1].value="";
+        e.preventDefault();
+      }
+      if(e.key==="ArrowLeft" && i>0){inputs[i-1].focus();e.preventDefault()}
+      if(e.key==="ArrowRight" && i<2){inputs[i+1].focus();e.preventDefault()}
+    };
+    input.onpaste=e=>{
+      e.preventDefault();
+      fill(e.clipboardData?.getData("text")||"", i);
+    };
+    input.onfocus=()=>input.select();
+  });
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const initials=letters();
+    if(!/^[A-Z]{3}$/.test(initials)){
+      (inputs.find(input=>!input.value)??inputs[0]).focus();
+      return;
+    }
+    save(initials);
+  };
+  queueMicrotask(()=>inputs[0].focus());
+  return form;
+}
 export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false){
   const dialog=document.querySelector("dialog")!;
   const article=document.querySelector("article")!;
@@ -54,12 +104,7 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
         results.replaceChildren();
         const place=rows.findIndex(r=>r.run===run);
         if(score && place<0 && !submitted && (rows.length<5 || score>rows[4].points)){
-          const form=document.createElement("form");
-          form.innerHTML=`<label>Top 5! · ${score} pts <input required pattern="[A-Za-z]{3}" maxlength="3" placeholder="AAA" autocomplete="off" aria-label="Three initials"></label><button>Post</button>`;
-          const input=form.querySelector("input")!;
-          input.oninput=()=>input.value=input.value.toUpperCase().replace(/[^A-Z]/g,"");
-          form.onsubmit=e=>{e.preventDefault();refresh({initials:input.value,points:score,run})};
-          results.append(form);
+          results.append(initialsForm(score, (initials)=>refresh({initials,points:score,run})));
         } else if(score) results.append(place>=0?"Saved · #"+(place+1):"Your score · "+score);
         for(let n=0;n<5;n++){
           const row=document.createElement("div");
