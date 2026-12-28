@@ -315,7 +315,6 @@ export const chordCounts = [0,0,2,4,6,8,11,14,17,20];
 // Level 1 keeps the original 1.22s travel. Later levels speed up faster and
 // level 10 finishes well below the old 0.932s approach.
 export const approachTimes = [1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60];
-const offbeatRatios = [0,0,0.28,0.32,0.36,0.40,0.44,0.48,0.50,0.52];
 export function approachSeconds(level: number) {
   return approachTimes[level] ?? approachTimes[0];
 }
@@ -328,7 +327,7 @@ function claimSlot(slot: number, used: Set<number>, maxSlot: number) {
   }
   throw Error("Chart grid is too small");
 }
-function placeSlots(attacks: number, maxSlot: number, div: number, ratio: number) {
+function placeSlots(attacks: number, maxSlot: number) {
   const used = new Set<number>();
   const slots: number[] = [];
   for (let j = 0; j < attacks; j++) {
@@ -337,27 +336,6 @@ function placeSlots(attacks: number, maxSlot: number, div: number, ratio: number
     slots.push(slot);
   }
   slots.sort((a, b) => a - b);
-  if (ratio > 0 && div >= 2) {
-    const target = Math.max(1, Math.round(attacks * ratio));
-    const isOffbeat = (slot: number) => slot % div !== 0;
-    let have = slots.filter(isOffbeat).length;
-    for (let i = 1; i < slots.length - 1 && have < target; i++) {
-      if (isOffbeat(slots[i])) continue;
-      const next = [slots[i] + 1, slots[i] - 1].find((slot) =>
-        slot > slots[i - 1] &&
-        slot < slots[i + 1] &&
-        slot >= 0 &&
-        slot <= maxSlot &&
-        !used.has(slot) &&
-        isOffbeat(slot),
-      );
-      if (next === undefined) continue;
-      used.delete(slots[i]);
-      slots[i] = next;
-      used.add(next);
-      have++;
-    }
-  }
   return slots;
 }
 export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
@@ -381,25 +359,22 @@ export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
     if (!(bpm>=90 && bpm<=180 && Number.isFinite(offset))) throw Error("Invalid track timing");
     // Level 1 stays 20 seconds. Levels 2-10 use 29 seconds of the ~30s preview.
     const duration = i ? 29 : 20;
-    // Levels 1-2 stay on whole beats when they fit. Later levels add offbeats,
-    // then half or quarter steps if the track needs a denser grid.
-    const chords = chordCounts[i];
-    const attacks = total-chords;
+    // Every arrow stays on a whole beat. One attack per beat, including chords,
+    // is the fastest reliable on-beat chart. If a song lacks enough whole beats,
+    // drop attacks instead of placing half-beat or quarter-beat notes.
+    let chords = chordCounts[i];
+    let attacks = total-chords;
     const first = Math.ceil((1.65-offset)*bpm/60);
     const last = Math.floor((duration-0.4-offset)*bpm/60);
     const span = last-first;
-    let div = 1;
-    if (i >= 2) div = 2;
-    while (span * div < attacks - 1 && div < 4) div *= 2;
-    if (!i) div = span >= attacks - 1 ? 1 : 2;
-    const placed = i < 2 ? null : placeSlots(attacks, span * div, div, offbeatRatios[i]);
+    const available = span + 1;
+    if (attacks > available) attacks = available;
+    if (chords > attacks) chords = attacks;
+    const placed = placeSlots(attacks, span);
     const phrase = "LRDURULDURLDLURD";
     let previous="";
     for(let j=0;j<attacks;j++){
-      const pos = j*span/(attacks-1);
-      const beat = placed
-        ? first + placed[j] / div
-        : first + (span>=attacks-1 ? Math.round(pos) : Math.round(pos*2)/2);
+      const beat = first + placed[j];
       let k=j+i;
       while(previous.includes(phrase[k%phrase.length])) k++;
       let key=phrase[k%phrase.length];

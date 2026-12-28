@@ -113,7 +113,8 @@ assert.equal(counts[0],17);
 assert.equal(chordCounts[0],0);
 for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...preview,bpm}))]){
   const levels=buildLevels(preview,slots);
-  assert.deepEqual(levels.map(l=>new Round(l).notes.length),counts);
+  if (slots === tracks)
+    assert.deepEqual(levels.map(l=>new Round(l).notes.length),counts);
   for(const [i,l] of levels.entries()){
     assert.equal(l.duration, i ? 29 : 20);
     const last = lastNoteTime(l);
@@ -123,12 +124,16 @@ for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...previ
     } else {
       assert.ok(last <= 19.6 + 1e-6);
     }
-    assert.equal(l.notes.filter(([,keys])=>keys.length===2).length, chordCounts[i]);
+    const arrows = new Round(l).notes.length;
+    assert.ok(arrows <= counts[i]);
+    assert.ok(arrows >= 1);
+    assert.ok(l.notes.filter(([,keys])=>keys.length===2).length <= chordCounts[i]);
+    if (slots === tracks)
+      assert.equal(l.notes.filter(([,keys])=>keys.length===2).length, chordCounts[i]);
     const beats = l.notes.map(([beat])=>beat);
     assert.equal(new Set(beats).size, beats.length);
     assert.ok(beats.every((beat,j)=>j===0 || beat>beats[j-1]));
-    assert.ok(beats.every(beat=>Math.abs(beat*4-Math.round(beat*4))<1e-8));
-    if (i>=2) assert.ok(beats.some(beat=>Math.abs(beat-Math.round(beat))>1e-8));
+    assert.ok(beats.every(beat=>Math.abs(beat-Math.round(beat))<1e-8));
     const r=new Round(l);
     for(const {time,key} of r.notes) assert.equal(r.hit(key,time),"Perfect");
     assert.equal(r.score,r.notes.length*1000);

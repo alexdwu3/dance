@@ -21,7 +21,7 @@ Level 1 lasts 20 seconds. Levels 2–10 last 29 seconds. Grok Bot can edit indiv
 
     {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
 
-The generator places arrows on the beat grid. The default first level retains its original chart. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
+The generator places every arrow on a whole beat, with at most one attack per beat. The default first level retains its original chart. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
 
 ## Global scores
 
