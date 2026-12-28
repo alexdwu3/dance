@@ -1,48 +1,48 @@
 import type { Chart } from "./chart";
-
 export const SCORES_HOST =
   "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site";
-
-export function chartsEndpoint(level: number, href = globalThis.location?.href) {
-  if (import.meta.env?.DEV && href)
-    return new URL("/charts?level=" + level, new URL(href).origin).href;
+export function chartsEndpoint(level: number, _href?: string) {
   return SCORES_HOST + "/charts?level=" + level;
 }
-
-export async function readPublishedChart(
+export type Published = {
+  level: number;
+  revision: number;
+  chart: Chart | null;
+  arrows: number;
+  created: number;
+};
+export type HistoryData = {
+  versions: { id: number; created: number; arrows: number; original: number }[];
+  draft: Chart | null;
+  updated?: number;
+};
+export async function readAll(): Promise<Published[]> {
+  const res = await fetch(SCORES_HOST + "/charts", {
+    cache: "no-store",
+    credentials: "omit",
+    signal: AbortSignal.timeout(3500),
+  });
+  if (!res.ok) throw Error("Chart store unavailable");
+  const data = await res.json();
+  if (!Array.isArray(data)) throw Error("Invalid chart list");
+  return data;
+}
+export async function admin<T = unknown>(
   level: number,
-  href?: string,
-): Promise<Chart | undefined> {
-  const response = await fetch(chartsEndpoint(level, href), {
-    signal: AbortSignal.timeout(5500),
+  key: string,
+  action: string,
+  data: Record<string, unknown> = {},
+): Promise<T> {
+  const res = await fetch(chartsEndpoint(level), {
+    method: "POST",
+    body: JSON.stringify({ action, key, ...data }),
+    headers: { "Content-Type": "text/plain" },
     credentials: "omit",
     cache: "no-store",
+    signal: AbortSignal.timeout(9000),
   });
-  if (response.status === 404) return;
-  if (!response.ok) throw Error("Published charts are unavailable.");
-  return (await response.json()) as Chart;
-}
-
-export async function publishChart(chart: Chart, href?: string) {
-  const response = await fetch(chartsEndpoint(chart.level, href), {
-    method: "POST",
-    body: JSON.stringify(chart),
-    headers: { "Content-Type": "text/plain" },
-    signal: AbortSignal.timeout(5500),
-    credentials: "omit",
-  });
-  if (!response.ok) throw Error("Publish failed.");
-  const saved = await readPublishedChart(chart.level, href);
-  if (
-    !saved ||
-    saved.level !== chart.level ||
-    saved.title !== chart.title ||
-    saved.artist !== chart.artist ||
-    saved.duration !== chart.duration ||
-    saved.bpm !== chart.bpm ||
-    saved.offset !== chart.offset ||
-    JSON.stringify(saved.taps) !== JSON.stringify(chart.taps)
-  )
-    throw Error("Publish failed.");
-  return saved;
+  if (res.status === 401) window.dispatchEvent(new Event("editor-expired"));
+  const result = await res.json();
+  if (!res.ok) throw Error(result.message || "Request failed. Try again.");
+  return result;
 }

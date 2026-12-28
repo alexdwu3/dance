@@ -2,7 +2,7 @@ import tracks from "./tracks.json";
 import featured from "./featured-song.json";
 import { buildLevels, fromChart, Round } from "./game";
 import { applyChart, type Chart } from "./chart";
-import { readPublishedChart } from "./charts-api";
+import { readAll } from "./charts-api";
 const edits = import.meta.glob<Chart>("./charts/level-*.json", {
   eager: true,
   import: "default",
@@ -22,21 +22,28 @@ export const levels = buildLevels(
     return song;
   }
 });
+export const originals = levels.slice();
+export const revisions = levels.map(() => 0);
 export async function loadPublishedCharts() {
-  await Promise.all(
-    levels.map(async (song, index) => {
+  try {
+    const rows = await readAll();
+    originals.forEach((song, i) => {
+      const row = rows.find((r) => r.level === i + 1);
+      levels[i] = song;
+      revisions[i] = 0;
+      if (!row) return;
       try {
-        const chart = await readPublishedChart(index + 1);
-        if (!chart) return;
-        const edited = applyChart(chart, song, index + 1);
+        const edited = row.chart ? applyChart(row.chart, song, i + 1) : song;
         new Round(edited);
-        levels[index] = edited;
-      } catch (error) {
-        console.warn(
-          "Ignoring published chart for level " + (index + 1),
-          error,
-        );
+        levels[i] = edited;
+        revisions[i] = row.revision;
+      } catch {
+        console.warn("Using bundled chart for level", i + 1);
       }
-    }),
-  );
+    });
+    return true;
+  } catch {
+    console.warn("Chart service unavailable. Keeping last known charts.");
+    return false;
+  }
 }

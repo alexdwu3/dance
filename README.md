@@ -21,10 +21,14 @@ Level 1 lasts 20 seconds. Levels 2–10 last 30 seconds. The level picker shows 
 
     {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
 
-Each chart follows that song's whole-beat accents, with at most one attack per beat. Slot order is not a difficulty target. Level 1 is a 20-second chart for Into the Groove. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
+Each chart follows that song's whole-beat accents, with at most one attack per beat. Slot order is not a difficulty target. Level 1 is a 20-second chart for Into the Groove. Test each replacement by ear and run npm test and npm run build. Keep the backend catalog in sync with changes to bundled charts or tracks. The homepage listening note describes the featured track independently.
 
-## Global scores
+## Charts and global scores
 
-picker.ts uses https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=1 (levels 1–10). GET returns up to five results. POST uses a text/plain JSON body with initials, points and run (UUID). The live scores API currently stores only three uppercase letters A–Z. Rankings sort by score then earliest submission. Scores are self-reported. The separate hosted worker checks achievable point totals and trims to five atomically. Update its limits if arrow counts or scoring change. The leaderboard is optional during play.
+See [the editor guide](charts/README.md). The editor authenticates through the owner account at https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/admin. Keep DANCE_OWNER_EMAIL in the hosted worker environment. Local development allows offline editing and JSON export only.
 
-The chart editor publishes with the same host at `/charts?level=1` (levels 1–10). GET returns the published chart JSON. POST uses a text/plain JSON body with the chart. The game loads those published charts after the files in `charts/`. The live scores worker currently has no `/charts` route, so Publish cannot update the live game until that route is added and deployed. Local `npm run dev` stores published charts in memory for the development server.
+GET /charts returns one snapshot of current overrides. GET /charts?level=1 returns that published chart or 404 for an original. POST /charts?level=1 requires an editor credential. The publish and restore actions check the previously loaded revision to prevent overwriting newer work. Live chart data contains no audio.
+
+GET and POST /scores?level=1&revision=0 target the bundled chart. Omit revision for the latest leaderboard. Tap times and directions determine which scores are comparable. Scores remain self-reported. Existing scores belong to the original board.
+
+When replacing bundled songs or editing the original files in Git, run `node charts/catalog.mjs` from the repo root to produce the metadata for worker/catalog.json in the separately hosted backend. Review existing published overrides and archive incompatible rankings before replacing a track. Publishing from the editor needs no catalog update.

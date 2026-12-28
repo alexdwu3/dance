@@ -426,3 +426,13 @@ iframe {
     margin-bottom: 15px;
   }
 }
+dialog#versions{width:min(92vw,580px);height:auto;max-height:80dvh;padding:24px;border:1px solid #465d99;border-radius:16px}
+#versions::backdrop{background:#060b25cc}
+#entries>div{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}
+#restore{margin-top:24px;color:var(--warm)}
+#lock .signin{display:block;text-align:center;margin:18px 0 0;padding:13px 6px;background:var(--ice);color:#070e32;border-radius:9px;font:700 italic 18px "Chakra Petch";letter-spacing:0}
+#lock h2{margin:0 0 8px}
+#logout{border:0;background:none;color:#b4c5ec}
+#entries span{flex:1;overflow-wrap:anywhere}
+#entries small{display:block;color:var(--ice);margin:6px 0}
+@media(max-width:520px){#entries>div{flex-wrap:wrap}#entries span{flex-basis:100%}}

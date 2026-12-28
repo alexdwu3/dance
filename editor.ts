@@ -3,8 +3,13 @@ import "@fontsource/orbitron/latin-900.css";
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-700-italic.css";
 import "./editor.css";
-import { levels, loadPublishedCharts } from "./levels";
-import { publishChart } from "./charts-api";
+import { levels, loadPublishedCharts, originals, revisions } from "./levels";
+import {
+  admin,
+  SCORES_HOST,
+  type HistoryData,
+  type Published,
+} from "./charts-api";
 import { Round } from "./game";
 import {
   applyChart,
@@ -88,6 +93,9 @@ function update() {
 function choose(i: number) {
   stop();
   index = i;
+  try {
+    sessionStorage.setItem("dance:editing", String(i));
+  } catch {}
   base = levels[i];
   audio = undefined;
   position = 0;
@@ -418,6 +426,8 @@ document.addEventListener("keydown", (e) => {
     document.body.dataset.locked === "true" ||
     preview.open ||
     lock.open ||
+    versions.open ||
+    busy ||
     e.target instanceof HTMLInputElement ||
     e.target instanceof HTMLSelectElement
   )
@@ -582,23 +592,6 @@ field("file").onchange = () => {
   field("file").value = "";
   if (file) void loadAudio(file);
 };
-el("publish").onclick = async () => {
-  stop();
-  if (!draft.taps.length) return status("Add an arrow first.");
-  const button = el("publish") as HTMLButtonElement;
-  button.disabled = true;
-  status("Publishing…");
-  try {
-    const chart = readChart(draft, base, index + 1);
-    await publishChart(chart);
-    await loadPublishedCharts();
-    status("Published · Level " + (index + 1) + " is live");
-  } catch {
-    status("Publish failed · Live chart store is unavailable");
-  } finally {
-    button.disabled = false;
-  }
-};
 let game: HTMLIFrameElement | undefined;
 el("test").onclick = () => {
   stop();
@@ -639,39 +632,259 @@ window.onmessage = (e) => {
   status(e.data.message);
 };
 const lock = el("lock") as HTMLDialogElement;
-const unlockKey = "dance:editor-unlocked";
-function unlocked() {
+const versions = el("versions") as HTMLDialogElement;
+const keyName = "dance:editor-access";
+let key = new URLSearchParams(location.hash.slice(1)).get("access") ?? "";
+if (location.hash)
+  window.history.replaceState(null, "", location.pathname + location.search);
+try {
+  key ||= sessionStorage.getItem(keyName) ?? "";
+} catch {}
+let busy = false;
+function signOut(message: string) {
+  key = "";
   try {
-    return sessionStorage.getItem(unlockKey) === "1";
-  } catch {
-    return false;
-  }
-}
-function setLocked(on: boolean) {
-  document.body.dataset.locked = on ? "true" : "false";
-  if (on) {
-    lock.showModal();
-    field("passcode").focus();
-  } else if (lock.open) lock.close();
-}
-lock.addEventListener("cancel", (event) => event.preventDefault());
-el("unlock").onsubmit = (event) => {
-  event.preventDefault();
-  if (field("passcode").value !== "perfect") {
-    el("lock-error").hidden = false;
-    field("passcode").select();
-    return;
-  }
-  try {
-    sessionStorage.setItem(unlockKey, "1");
+    sessionStorage.removeItem(keyName);
   } catch {}
-  el("lock-error").hidden = true;
-  setLocked(false);
+  stop();
+  if (versions.open) versions.close();
+  document.body.dataset.locked = "true";
+  el("auth-status").textContent = message;
+  if (!lock.open) lock.showModal();
+}
+window.addEventListener("editor-expired", () =>
+  signOut("Access expired. Sign in again to continue."),
+);
+lock.addEventListener("cancel", (e) => e.preventDefault());
+el("logout").onclick = async () => {
+  try {
+    await admin(1, key, "logout");
+  } finally {
+    signOut("Signed out of the editor.");
+  }
 };
 async function startEditor() {
-  await loadPublishedCharts();
-  choose(0);
+  document.body.dataset.locked = "true";
+  lock.showModal();
+  if (!key) {
+    if (import.meta.env.DEV) {
+      lock.close();
+      document.body.dataset.locked = "false";
+      for (const id of ["history", "draft", "logout", "publish"])
+        el(id).hidden = true;
+      choose(0);
+      status("Local preview · Export JSON to keep a copy");
+    }
+    return;
+  }
+  el("auth-status").textContent = "Checking access…";
+  try {
+    await admin(1, key, "verify");
+    if (!(await loadPublishedCharts()))
+      throw Error("Chart store unavailable. Reload to retry.");
+    let remembered = 0;
+    try {
+      sessionStorage.setItem(keyName, key);
+      remembered = Number(sessionStorage.getItem("dance:editing"));
+    } catch {}
+    lock.close();
+    document.body.dataset.locked = "false";
+    choose(Number.isInteger(remembered) && levels[remembered] ? remembered : 0);
+  } catch (e) {
+    el("auth-status").textContent =
+      e instanceof Error ? e.message : "Sign in again.";
+  }
 }
-if (unlocked()) setLocked(false);
-else setLocked(true);
+async function task(message: string, run: () => Promise<void>) {
+  if (busy) return;
+  busy = true;
+  stop();
+  const main = document.querySelector("main")!;
+  const header = document.querySelector("header")!;
+  main.inert = header.inert = true;
+  status(message);
+  try {
+    await run();
+  } catch (e) {
+    if (versions.open) versions.close();
+    status(e instanceof Error ? e.message : "Request failed. Try again.");
+  } finally {
+    busy = false;
+    main.inert = header.inert = false;
+  }
+}
+el("draft").onclick = () =>
+  task("Saving draft…", async () => {
+    await admin(index + 1, key, "draft", {
+      chart: readChart(draft, base, index + 1),
+    });
+    status("Private draft saved online");
+  });
+el("export").onclick = () => {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(draft, null, 2) + "\n"], {
+      type: "application/json",
+    }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "level-" + (index + 1) + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+function publish(restore = false) {
+  return task("Publishing…", async () => {
+    const chart = restore ? undefined : readChart(draft, base, index + 1);
+    if (chart && !chart.taps.length) throw Error("Add an arrow first.");
+    const edited = chart
+      ? applyChart(chart, originals[index], index + 1)
+      : originals[index];
+    new Round(edited);
+    const result = await admin<{ revision: number; unchanged?: boolean }>(
+      index + 1,
+      key,
+      restore ? "restore" : "publish",
+      { chart, expected: revisions[index] },
+    );
+    revisions[index] = result.revision;
+    levels[index] = base = edited;
+    if (restore) {
+      checkpoint();
+      draft = original();
+      update();
+    }
+    status(
+      "Level " +
+        (index + 1) +
+        (result.unchanged
+          ? " already live"
+          : restore
+            ? " restored to original"
+            : " published") +
+        " · " +
+        (result.revision ? "v" + result.revision : "Original"),
+    );
+  });
+}
+el("publish").onclick = () => publish();
+el("done").onclick = () => versions.close();
+el("restore").onclick = () => {
+  if (
+    !confirm(
+      "Replace the live chart for Level " +
+        (index + 1) +
+        " with its bundled original? The current version will stay in history.",
+    )
+  )
+    return;
+  versions.close();
+  void publish(true);
+};
+function copyVersion(chart: Chart | null) {
+  const next = chart
+    ? readChart(chart, originals[index], index + 1)
+    : {
+        ...originals[index],
+        level: index + 1,
+        taps: clean(new Round(originals[index]).notes, base.duration),
+      };
+  checkpoint();
+  draft = readChart(next, originals[index], index + 1);
+  update();
+  status("Loaded into editor · Live game unchanged");
+}
+el("history").onclick = () =>
+  task("Loading history…", async () => {
+    const level = index + 1;
+    const data = await admin<HistoryData>(level, key, "history");
+    el("version-title").textContent = "Level " + level + " · History";
+    const list = el("entries");
+    list.replaceChildren();
+    function row(label: string, load: () => void, revision?: number) {
+      const button = document.createElement("button");
+      button.textContent = "Load";
+      button.onclick = () => {
+        versions.close();
+        load();
+      };
+      const line = document.createElement("div");
+      const text = document.createElement("span");
+      text.textContent = label;
+      line.append(text, button);
+      if (revision !== undefined) {
+        const scores = document.createElement("button");
+        scores.textContent = "Scores";
+        scores.onclick = async () => {
+          scores.disabled = true;
+          try {
+            const r = await fetch(
+              SCORES_HOST + "/scores?level=" + level + "&revision=" + revision,
+              {
+                credentials: "omit",
+                cache: "no-store",
+                signal: AbortSignal.timeout(5500),
+              },
+            );
+            if (!r.ok) throw Error();
+            const rows = (await r.json()) as {
+              initials: string;
+              points: number;
+            }[];
+            const result = document.createElement("small");
+            result.textContent =
+              rows
+                .map(
+                  (r, i) =>
+                    i +
+                    1 +
+                    ". " +
+                    r.initials +
+                    "  " +
+                    r.points.toLocaleString(),
+                )
+                .join("   ·   ") || "No scores yet";
+            text.append(result);
+            scores.remove();
+          } catch {
+            scores.textContent = "Retry";
+            scores.disabled = false;
+          }
+        };
+        line.append(scores);
+      }
+      list.append(line);
+    }
+    if (data.draft)
+      row("Private draft · " + new Date(data.updated!).toLocaleString(), () =>
+        copyVersion(data.draft),
+      );
+    for (const v of data.versions) {
+      row(
+        "v" +
+          v.id +
+          (v.id === revisions[index] ? " · Live" : "") +
+          (v.original ? " · Original" : "") +
+          " · " +
+          v.arrows +
+          " arrows · " +
+          new Date(v.created).toLocaleString(),
+        () => {
+          void task("Loading version…", async () => {
+            const item = await admin<Published>(level, key, "version", {
+              revision: v.id,
+            });
+            copyVersion(item.chart);
+          });
+        },
+        v.id,
+      );
+    }
+    row(
+      "Bundled original" + (!data.versions.length ? " · Live" : ""),
+      () => copyVersion(null),
+      0,
+    );
+    status("");
+    versions.showModal();
+  });
 void startEditor();

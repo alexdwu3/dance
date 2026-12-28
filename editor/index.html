@@ -10,6 +10,10 @@
       <a href="../" aria-label="Back to Dance">◢ DANCE</a
       ><span>Chart editor</span>
       <div class="space"></div>
+      <button id="logout">Sign out</button>
+      <button id="export">Export JSON</button>
+      <button id="history">History</button>
+      <button id="draft">Save draft</button>
       <button id="publish">Publish</button>
     </header>
     <main>
@@ -89,8 +93,7 @@
           <strong id="count"></strong><span id="state" role="status"></span>
           <div class="space"></div>
           <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
-          <button id="clear">Clear</button
-          ><button id="live">Live chart</button>
+          <button id="clear">Clear</button><button id="live">Live chart</button>
         </div>
       </section>
       <section class="guide">
@@ -113,24 +116,31 @@
         <div>
           <b>03　Playtest</b>
           <p>
-            Test at full speed without submitting scores. Drafts stay in this
-            browser until you publish the current level.
+            Test at full speed without submitting scores. Edits autosave here.
+            Save draft keeps a private copy online. Publish updates the game.
           </p>
         </div>
       </section>
     </main>
     <dialog id="lock">
-      <form id="unlock" method="dialog">
-        <p>Enter the passcode to edit levels 1–10.</p>
-        <input
-          id="passcode"
-          type="password"
-          autocomplete="off"
-          aria-label="Passcode"
-        />
-        <button type="submit">Unlock</button>
-        <p id="lock-error" hidden>Wrong passcode</p>
-      </form>
+      <h2>Chart editor</h2>
+      <p id="auth-status">
+        Sign in with the site owner’s ChatGPT account to edit Dance.
+      </p>
+      <a
+        class="signin"
+        href="https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/admin"
+        >Sign in with ChatGPT →</a
+      >
+    </dialog>
+    <dialog id="versions">
+      <button id="done">Back to editor</button>
+      <h2 id="version-title">History</h2>
+      <p>
+        Load a version to preview it. Publish when you’re ready to make it live.
+      </p>
+      <div id="entries"></div>
+      <button id="restore">Restore original to live</button>
     </dialog>
     <dialog id="preview"><button id="close">← Editor</button></dialog>
     <script type="module" src="../editor.ts"></script>

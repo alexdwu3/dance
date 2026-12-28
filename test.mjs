@@ -417,8 +417,8 @@ assert.equal(
 const editorHtml = readFileSync(new URL("./editor/index.html", import.meta.url), "utf8");
 const editorSource = readFileSync(new URL("./editor.ts", import.meta.url), "utf8");
 assert.match(editorHtml, /id="publish"/);
-assert.match(editorHtml, /id="passcode"/);
-assert.doesNotMatch(editorHtml, /Export JSON|Import JSON|id="export"|id="import"/);
-assert.doesNotMatch(editorSource, /Export JSON|Import JSON|link\.download/);
-assert.match(editorSource, /perfect/);
-console.log("Editor publishes from the page, locks with a passcode, and has no JSON import or export.");
+for(const id of ["history","draft","export","restore"])assert.ok(editorHtml.includes('id="'+id+'"'));
+assert.ok(editorHtml.includes("/admin"));
+assert.ok(!editorSource.includes('field("passcode")'));
+assert.ok(editorSource.includes("expected: revisions[index]"));
+console.log("Editor has owner sign-in, draft backups, history and version-aware publishing.");
