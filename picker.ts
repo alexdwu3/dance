@@ -1,4 +1,6 @@
 import type {Song} from "./game";
+import featuredSong from "./featured-song.json";
+import {renderTrackAbout} from "./track-info";
 const api = "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=";
 type Row = {points:number; initials:string; run:string};
 async function scores(level:number, entry?:Row):Promise<Row[]> {
@@ -71,6 +73,11 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     <h2>Select level</h2>
     <div class="choices"></div>
     <section class="selection"><div class="tune"></div><button class="launch"></button></section>
+    <section class="played" hidden>
+      <div class="tune"></div>
+      <button type="button" class="aboutTrack" aria-haspopup="dialog">About this track</button>
+    </section>
+    <section class="trackInfo" hidden></section>
     <section class="rank"><h3>Global top 5</h3><div class="results" aria-live="polite"></div></section>`;
   const get=(s:string)=>article.querySelector<HTMLElement>(s)!;
   const buttons=songs.map((_,i)=>{
@@ -126,11 +133,40 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     }
     refresh();
   }
+  const back = document.querySelector<HTMLButtonElement>("#back")!;
+  const previousBack = back.onclick;
+  let showingAbout = false;
+  const played = songs[current];
+  function showResults() {
+    showingAbout = false;
+    get(".trackInfo").hidden = true;
+    get("h2").hidden = false;
+    get(".played").hidden = false;
+    get(".roundActions").hidden = false;
+    get(".rank").hidden = false;
+    dialog.setAttribute("aria-label", "Level results");
+    get(".aboutTrack").focus();
+  }
+  function showAbout() {
+    showingAbout = true;
+    renderTrackAbout(get(".trackInfo"), played, featuredSong);
+    get("h2").hidden = true;
+    get(".played").hidden = true;
+    get(".roundActions").hidden = true;
+    get(".rank").hidden = true;
+    get(".trackInfo").hidden = false;
+    dialog.setAttribute("aria-label", "About " + played.title);
+    dialog.scrollTop = 0;
+    back.focus();
+  }
   if (completed) {
     const final = current === songs.length - 1;
     dialog.setAttribute("aria-label", "Level results");
     get("h2").textContent = points.toLocaleString("en-US") + " pts";
     get(".choices").hidden = get(".selection").hidden = true;
+    get(".played .tune").textContent = played.title + " — " + played.artist;
+    get(".played").hidden = false;
+    get(".aboutTrack").onclick = showAbout;
     const actions = document.createElement("div");
     actions.className = "roundActions";
     actions.innerHTML = `<button class="launch">${final ? "Play Level 1" : "Next level"} →</button>
@@ -140,12 +176,24 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
     replay.onclick = () => { dialog.close(); start(current); };
     select.onclick = () => {
       actions.remove();
+      get(".played").hidden = true;
       dialog.setAttribute("aria-label", "Select level");
       get("h2").textContent = "Select level";
       get(".choices").hidden = get(".selection").hidden = false;
       buttons[current].focus();
     };
     get(".rank").before(actions);
+    back.onclick = (event) => {
+      if (showingAbout) {
+        event.preventDefault();
+        showResults();
+        return;
+      }
+      previousBack?.call(back, event);
+    };
+    dialog.addEventListener("close", () => {
+      back.onclick = previousBack;
+    }, {once:true});
   }
   choose(current);
   dialog.showModal();

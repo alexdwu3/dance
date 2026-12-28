@@ -104,3 +104,14 @@ for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...previ
 }
 assert.deepEqual(buildLevels(preview)[0].notes.map(([b,k])=>Math.round(b)+k),
   "6D 8L 11R 13D 15L 17R 18D 19U 21R 23U 26D 28L 30D 32L 35D 37D 39L".split(" "));
+
+import {isFeaturedTrack, featuredListeningNote} from "./track-info.ts";
+assert.equal(isFeaturedTrack(preview, featuredSong), true);
+assert.equal(isFeaturedTrack(tracks[0], featuredSong), false);
+assert.match(featuredListeningNote(featuredSong), /Altogether/);
+assert.match(featuredListeningNote(featuredSong), /33 times/);
+for (const track of tracks) {
+  assert.equal(isFeaturedTrack(track, featuredSong), false);
+  assert.notEqual(track.title, featuredSong.title);
+}
+console.log("Track info stays tied to the featured song or the played level track.");
