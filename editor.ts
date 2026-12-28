@@ -1,3 +1,4 @@
+import { clip, projectAudio } from "./editor-audio";
 import "@fontsource/orbitron/latin-900.css";
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-700-italic.css";
@@ -95,10 +96,9 @@ function choose(i: number) {
   stop();
   index = i;
   base = levels[i];
-  loadToken++;
   audio = undefined;
   position = 0;
-  el("filename").textContent = "Local file · Silent until loaded";
+  void loadAudio();
   draft = original(true);
   past = [];
   future = [];
@@ -367,7 +367,7 @@ function stop() {
   status("Stopped");
 }
 function play(record = false) {
-  if (drag) return;
+  if (drag || loading) return;
   if (transport) {
     const same = recording === record;
     stop();
@@ -488,29 +488,107 @@ document.addEventListener("keydown", (e) => {
     false,
   );
 });
-el("load").onclick = () => field("file").click();
-field("file").onchange = async () => {
-  const file = field("file").files?.[0];
-  if (!file) return;
-  field("file").value = "";
+let loading = false;
+let request: AbortController | undefined;
+const audioKey = () => JSON.stringify([base.artist, base.title, base.audio]);
+function pending(on: boolean) {
+  loading = on;
+  for (const id of ["test", "play", "rec", "forget", "load"])
+    (el(id) as HTMLButtonElement).disabled = on;
+}
+async function loadAudio(replacement?: File, remove = false) {
+  const token = ++loadToken,
+    key = audioKey();
+  request?.abort();
+  const controller = (request = new AbortController());
+  const label = el("filename"),
+    previous = label.textContent;
   stop();
-  const token = ++loadToken;
-  status("Decoding…");
+  pending(true);
+  if (!replacement) {
+    el("forget").hidden = true;
+    el("load").textContent = "＋ Load audio";
+  }
+  label.textContent = "Loading audio…";
   try {
-    const decoded = await ctx.decodeAudioData(await file.arrayBuffer());
+    if (remove) {
+      try {
+        await clip(key, null);
+      } catch {
+        if (token === loadToken) {
+          el("forget").hidden = false;
+          label.textContent = previous;
+          status("Could not remove saved audio.");
+        }
+        return;
+      }
+      if (token !== loadToken) return;
+      audio = undefined;
+      draw();
+    }
+    const file = replacement ?? (await clip(key).catch(() => undefined));
     if (token !== loadToken) return;
-    if (decoded.duration + 0.05 < base.duration)
-      return status("Load a clip of at least " + base.duration + " s.");
-    stop();
+    if (file && !replacement) el("forget").hidden = false;
+    let bytes: ArrayBuffer;
+    if (file) bytes = await file.arrayBuffer();
+    else {
+      const url = projectAudio(base.audio);
+      if (!url) {
+        label.textContent = "Silent · Load a clip once to remember it here";
+        return;
+      }
+      const response = await fetch(url, {
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(10000),
+        ]),
+        redirect: "error",
+      });
+      if (!response.ok) throw Error();
+      bytes = await response.arrayBuffer();
+    }
+    if (token !== loadToken) return;
+    const decoded = await ctx.decodeAudioData(bytes);
+    if (token !== loadToken) return;
+    if (decoded.duration + 0.05 < base.duration) throw new RangeError();
+    let remembered = true;
+    if (replacement)
+      try {
+        await clip(key, replacement);
+      } catch {
+        remembered = false;
+      }
+    if (token !== loadToken) return;
     audio = decoded;
     position = 0;
     cursor();
-    el("filename").textContent = file.name;
+    label.textContent = file
+      ? file.name + (remembered ? " · Saved locally" : " · This session only")
+      : "Game audio";
+    el("forget").hidden = !file;
+    el("load").textContent = "Replace audio";
     draw();
-    status("Audio ready");
-  } catch {
-    if (token === loadToken) status("Cannot decode audio. Try WAV or MP3.");
+    if (replacement) status("Audio ready");
+  } catch (error) {
+    if (token !== loadToken) return;
+    label.textContent = replacement
+      ? previous
+      : "Audio unavailable · Load a clip";
+    status(
+      error instanceof RangeError
+        ? "Load a clip of at least " + base.duration + " s."
+        : "Cannot load audio. Try WAV or MP3.",
+    );
+  } finally {
+    if (token === loadToken) pending(false);
   }
+}
+el("forget").onclick = () => loadAudio(undefined, true);
+el("load").onclick = () => field("file").click();
+field("file").onchange = () => {
+  const file = field("file").files?.[0];
+  field("file").value = "";
+  if (file) void loadAudio(file);
 };
 el("import").onclick = () => field("json").click();
 field("json").onchange = async () => {
