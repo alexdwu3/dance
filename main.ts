@@ -4,7 +4,8 @@ import "@fontsource/chakra-petch/latin-700-italic.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
-import { levels, loadPublishedCharts } from "./levels";
+import { levels as catalog, loadPublishedCharts } from "./levels";
+import order from "./level-order.json";
 import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
 import { Music, Round, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
@@ -80,8 +81,12 @@ el("sound").onclick = () => {
   );
 };
 const testing = parent !== window && location.search === "?playtest";
+// Keep chart and score IDs stable when the play order changes.
+const orderedLevels = () => order.map(id => catalog[id - 1]);
+let levels = orderedLevels();
 let chartsReady = testing;
 const chartLoad = testing ? Promise.resolve() : loadPublishedCharts().then(() => {
+  levels = orderedLevels();
   chartsReady = true;
 });
 function waitForCharts(resume: () => void) {

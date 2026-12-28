@@ -422,3 +422,8 @@ assert.ok(!editorHtml.includes("/admin") && editorHtml.includes('id="passcode"')
 assert.ok(editorSource.includes("/editor-access"));
 assert.ok(editorSource.includes("expected: revisions[index]"));
 console.log("Editor has server password validation, draft backups, history and version-aware publishing.");
+
+import order from "./level-order.json" with {type:"json"};
+assert.deepEqual([...order].sort((a,b)=>a-b),tracks.map((_,i)=>i+1));
+assert.deepEqual(order.slice(2,6).map(id=>tracks[id-1].title),
+  ["Under Your Spell","claws","On Your Mind","Music and Me"]);

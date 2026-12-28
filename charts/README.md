@@ -11,3 +11,5 @@ This is an unlisted static tool. The live editor requires the editor password. E
 6. Save draft stores one private online copy per level. Load it from History on another device. Export JSON creates a local backup.
 7. Publish makes the chart available to newly opened games. Refresh an already open game to load the new chart. If the server is offline the game uses the bundled charts.
 8. In History, load a previous version, playtest and publish to roll back. Restore original returns the level to the bundled chart after confirmation. The Scores button shows that version’s top five. A changed set of taps gets a separate leaderboard. Returning to the same taps brings back their scores.
+
+The game and editor display tracks in level-order.json order. Entries are stable one-based track IDs used by chart filenames, JSON exports, drafts and score records. Keep the standalone leaderboard’s app/level-order.json in sync when reordering.

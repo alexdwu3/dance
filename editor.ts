@@ -1,3 +1,4 @@
+import order from "./level-order.json";
 import { clip, projectAudio } from "./editor-audio";
 import "@fontsource/orbitron/latin-900.css";
 import "@fontsource/chakra-petch/latin-500.css";
@@ -93,6 +94,7 @@ function update() {
 function choose(i: number) {
   stop();
   index = i;
+  field("level").value = String(i);
   try {
     sessionStorage.setItem("dance:editing", String(i));
   } catch {}
@@ -119,9 +121,10 @@ function choose(i: number) {
   update();
   cursor();
 }
-levels.forEach((s, i) =>
+const displayLevel = () => order.indexOf(index + 1) + 1;
+order.forEach((id, i) =>
   (el("level") as HTMLSelectElement).add(
-    new Option("Level " + (i + 1), String(i)),
+    new Option("Level " + (i + 1), String(id - 1)),
   ),
 );
 el("level").onchange = () => choose(num("level"));
@@ -608,7 +611,7 @@ el("test").onclick = () => {
     child.focus();
     child.contentWindow!.dispatchEvent(
       new CustomEvent("preview-chart", {
-        detail: { chart, index, audio: buffer },
+        detail: { chart, index: displayLevel() - 1, audio: buffer },
       }),
     );
   };
@@ -791,7 +794,7 @@ function publish(restore = false) {
     }
     status(
       "Level " +
-        (index + 1) +
+        displayLevel() +
         (result.unchanged
           ? " already live"
           : restore
@@ -808,7 +811,7 @@ el("restore").onclick = () => {
   if (
     !confirm(
       "Replace the live chart for Level " +
-        (index + 1) +
+        displayLevel() +
         " with its bundled original? The current version will stay in history.",
     )
   )
@@ -833,7 +836,7 @@ el("history").onclick = () =>
   task("Loading history…", async () => {
     const level = index + 1;
     const data = await admin<HistoryData>(level, key, "history");
-    el("version-title").textContent = "Level " + level + " · History";
+    el("version-title").textContent = "Level " + displayLevel() + " · History";
     const list = el("entries");
     list.replaceChildren();
     function row(label: string, load: () => void, revision?: number) {

@@ -1,3 +1,4 @@
+import order from "./level-order.json";
 import {revisions} from "./levels";
 import type {Song} from "./game";
 import featuredSong from "./featured-song.json";
@@ -6,7 +7,8 @@ import {isCompleteInitials, isLetterInitials, normalizeInitialChar, takeInitials
 const api = "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=";
 type Row = {points:number; initials:string; run:string};
 async function scores(level:number, entry?:Row):Promise<Row[]> {
-  const response = await fetch(api+level+"&revision="+revisions[level-1],{
+  const id = order[level-1];
+  const response = await fetch(api+id+"&revision="+revisions[id-1],{
     method:entry?"POST":"GET",body:entry && JSON.stringify(entry),
     signal:AbortSignal.timeout(5500),credentials:"omit",
   });
