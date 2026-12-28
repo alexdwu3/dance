@@ -359,3 +359,66 @@ assert.deepEqual(perfect.taps, [
 ]);
 assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
 console.log("Persisted Love$ick, On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
+const intoTheGroove = JSON.parse(readFileSync(new URL("./charts/level-1.json", import.meta.url), "utf8"));
+assert.equal(intoTheGroove.level, 1);
+assert.equal(intoTheGroove.title, "Into the Groove");
+assert.equal(intoTheGroove.artist, "Madonna");
+assert.equal(intoTheGroove.duration, 20);
+assert.equal(intoTheGroove.bpm, 116.6);
+assert.equal(intoTheGroove.offset, 0.12);
+assert.equal(intoTheGroove.taps.length, 17);
+assert.deepEqual(intoTheGroove.taps, [
+  {time:3.207479,key:"U"},{time:4.236638,key:"U"},{time:5.265798,key:"U"},{time:6.294957,key:"U"},
+  {time:7.324117,key:"D"},{time:8.353276,key:"U"},{time:9.382436,key:"R"},{time:10.411595,key:"U"},
+  {time:11.440755,key:"D"},{time:12.469914,key:"U"},{time:13.499074,key:"L"},{time:14.013654,key:"L"},
+  {time:14.528233,key:"L"},{time:15.557393,key:"D"},{time:16.586552,key:"U"},{time:17.615712,key:"D"},
+  {time:18.644871,key:"U"},
+]);
+assert.deepEqual(clean(intoTheGroove.taps, 20), intoTheGroove.taps);
+const grooveSong = applyChart(intoTheGroove, designed[0], 1);
+assert.equal(new Round(grooveSong).notes.length, 17);
+assert.equal(tracks[0].title, "Into the Groove");
+assert.equal(tracks[0].artist, "Madonna");
+console.log("Persisted Into the Groove chart keeps Alex's 17 taps, bpm 116.6, and offset 0.12.");
+const claws = JSON.parse(readFileSync(new URL("./charts/level-3.json", import.meta.url), "utf8"));
+assert.equal(claws.level, 3);
+assert.equal(claws.title, "claws");
+assert.equal(claws.artist, "Charli xcx");
+assert.equal(claws.duration, 30);
+assert.equal(claws.bpm, 135.1);
+assert.equal(claws.offset, 0.31);
+assert.equal(claws.taps.length, 30);
+assert.deepEqual(claws.taps, [
+  {time:1.642346,key:"R"},{time:3.418808,key:"R"},{time:5.19527,key:"R"},{time:6.083501,key:"R"},
+  {time:6.971732,key:"D"},{time:7.859963,key:"R"},{time:9.636425,key:"R"},{time:10.524656,key:"U"},
+  {time:11.412887,key:"R"},{time:12.301118,key:"R"},{time:14.07758,key:"U"},{time:14.965811,key:"R"},
+  {time:15.854041,key:"U"},{time:16.742272,key:"R"},{time:17.630503,key:"R"},{time:18.518734,key:"R"},
+  {time:19.406965,key:"L"},{time:20.295196,key:"R"},{time:21.183427,key:"D"},{time:22.071658,key:"R"},
+  {time:22.959889,key:"U"},{time:23.84812,key:"R"},{time:24.736351,key:"D"},{time:25.624582,key:"D"},
+  {time:26.512813,key:"U"},{time:27.401044,key:"U"},{time:28.289275,key:"D"},{time:28.289275,key:"U"},
+  {time:29.177506,key:"L"},{time:29.177506,key:"R"},
+]);
+assert.deepEqual(clean(claws.taps, 30), claws.taps);
+const clawsSong = applyChart(claws, designed[2], 3);
+assert.equal(new Round(clawsSong).notes.length, 30);
+assert.equal(tracks[2].title, "claws");
+assert.equal(tracks[2].artist, "Charli xcx");
+console.log("Persisted claws chart keeps Alex's 30 taps, bpm 135.1, and offset 0.31.");
+
+import { chartsEndpoint } from "./charts-api.ts";
+assert.equal(
+  chartsEndpoint(3, "https://alexdwu3.github.io/dance/editor/"),
+  "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/charts?level=3",
+);
+assert.equal(
+  chartsEndpoint(3, "http://localhost:5173/editor/"),
+  "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/charts?level=3",
+);
+const editorHtml = readFileSync(new URL("./editor/index.html", import.meta.url), "utf8");
+const editorSource = readFileSync(new URL("./editor.ts", import.meta.url), "utf8");
+assert.match(editorHtml, /id="publish"/);
+assert.match(editorHtml, /id="passcode"/);
+assert.doesNotMatch(editorHtml, /Export JSON|Import JSON|id="export"|id="import"/);
+assert.doesNotMatch(editorSource, /Export JSON|Import JSON|link\.download/);
+assert.match(editorSource, /perfect/);
+console.log("Editor publishes from the page, locks with a passcode, and has no JSON import or export.");
