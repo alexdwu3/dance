@@ -41,5 +41,5 @@ When replacing bundled songs or editing the original files in Git, run `node cha
 - Up opens the personal greeting, 2026 highlights, NYC or remote senior engineering availability, contact links and a portrait of Alex. No duplicate About heading.
 - Left combines work history, education and the public résumé. Keep the five-person team size consistent in the PDF and on screen. Omit private contact details from the public PDF.
 - Right features Crate and Dance, including source and playback links for Dance.
-- Down opens the seven portfolio photos, including Ruby and Juju, in a scrollable gallery. Check full-size navigation and Escape.
+- Down opens the ten portfolio photos, including Ruby and Juju, in a scrollable gallery. Check full-size navigation and Escape.
 - Test the hub and dialogs with keyboard, pointer and touch at desktop and mobile sizes.
