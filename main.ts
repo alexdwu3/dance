@@ -123,24 +123,15 @@ function waitForCharts(resume: () => void) {
   return true;
 }
 let level = 0;
-const progressKey = "dance:highestStarted";
-let highest = -1;
-try {
-  const saved = Number(localStorage.getItem(progressKey));
-  if (Number.isInteger(saved) && saved >= 1 && saved <= levels.length)
-    highest = saved - 1;
-} catch {}
 const controls = el("controls") as HTMLDialogElement;
 function dance() {
   if (dialog.open || controls.open || active || el("dance").hasAttribute("aria-busy")) return;
-  el("continue-dance").textContent = highest < 0 ? "Start →" : "Choose level →";
   controls.showModal();
 }
 el("close-controls").onclick = () => controls.close();
 el("continue-dance").onclick = () => {
   controls.close();
-  if (highest < 0) start(0);
-  else selectLevel(highest);
+  start(0);
 };
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
@@ -209,14 +200,14 @@ function finish(completed = false, error = false) {
   el("levels").textContent = completed ? "Leaderboard & replay" : "Levels & leaderboard";
   el("levels").onclick = completed
     ? () => picker(levels, level, start, lastScore, runId, true)
-    : () => selectLevel();
+    : selectLevel;
 }
 el("skip").onclick = () => finish();
 el("pause").onclick = () => setPaused(!paused);
-function selectLevel(selected = level) {
+function selectLevel() {
   if(active || dialog.open || el("dance").hasAttribute("aria-busy")) return;
-  if (!waitForCharts(() => selectLevel(selected)))
-    picker(levels,selected,start,selected === level ? lastScore : 0,runId);
+  if (!waitForCharts(selectLevel))
+    picker(levels, level, start, lastScore, runId);
 }
 el("dance").onclick = dance;
 async function start(index = 0) {
@@ -278,12 +269,6 @@ async function start(index = 0) {
     el("paused").hidden = true;
     el("pause").textContent = "Pause";
     el("pause").setAttribute("aria-label", "Pause");
-    if (!testing) {
-      highest = Math.max(highest, level);
-      try {
-        localStorage.setItem(progressKey, String(highest + 1));
-      } catch {}
-    }
     active = true;
     if (!remote) music.play(buffer!, song.duration, lastNoteTime(song));
     paint();
