@@ -80,7 +80,25 @@ el("sound").onclick = () => {
   );
 };
 const testing = parent !== window && location.search === "?playtest";
-if (!testing) await loadPublishedCharts();
+let chartsReady = testing;
+const chartLoad = testing ? Promise.resolve() : loadPublishedCharts().then(() => {
+  chartsReady = true;
+});
+function waitForCharts(resume: () => void) {
+  if (chartsReady) return false;
+  const pending = seq;
+  el("dance").setAttribute("aria-busy", "true");
+  el("track").textContent = "Loading charts…";
+  if (state() === "menu") el("again").textContent = "Loading…";
+  void chartLoad.then(() => {
+    if (pending !== seq) return;
+    el("dance").removeAttribute("aria-busy");
+    el("track").textContent = "About this track";
+    if (state() === "menu") el("again").textContent = "Play again";
+    if (!dialog.open) resume();
+  });
+  return true;
+}
 let level = 0;
 const progressKey = "dance:highestStarted";
 let highest = -1;
@@ -168,7 +186,8 @@ function finish(completed = false, error = false) {
 el("skip").onclick = () => finish();
 el("pause").onclick = () => setPaused(!paused);
 function selectLevel(selected = level) {
-  if(!active && !dialog.open && !el("dance").hasAttribute("aria-busy"))
+  if(active || dialog.open || el("dance").hasAttribute("aria-busy")) return;
+  if (!waitForCharts(() => selectLevel(selected)))
     picker(levels,selected,start,selected === level ? lastScore : 0,runId);
 }
 el("levels").onclick = () => selectLevel();
@@ -176,6 +195,7 @@ el("dance").onclick = dance;
 el("next").onclick = () => start((level + 1) % levels.length);
 async function start(index = 0) {
   if (active || el("dance").hasAttribute("aria-busy")) return;
+  if (waitForCharts(() => start(index))) return;
   runId = crypto.randomUUID();
   lastScore = 0;
   level = index;

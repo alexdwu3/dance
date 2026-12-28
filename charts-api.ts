@@ -20,7 +20,7 @@ export async function readAll(): Promise<Published[]> {
   const res = await fetch(SCORES_HOST + "/charts", {
     cache: "no-store",
     credentials: "omit",
-    signal: AbortSignal.timeout(3500),
+    signal: AbortSignal.timeout(7500),
   });
   if (!res.ok) throw Error("Chart store unavailable");
   const data = await res.json();
