@@ -327,5 +327,35 @@ assert.deepEqual(onYourMind.taps, [
   {time:27.133333,key:"D"},{time:27.55,key:"D"},{time:27.966667,key:"D"},{time:28.383333,key:"D"},
   {time:28.8,key:"D"},{time:29.216667,key:"D"},
 ]);
+const perfect = JSON.parse(readFileSync(new URL("./charts/level-10.json", import.meta.url), "utf8"));
+assert.equal(perfect.level, 10);
+assert.equal(perfect.title, "perfect");
+assert.equal(perfect.artist, "capoxxo");
+assert.equal(perfect.duration, 30);
+assert.equal(perfect.bpm, 160.9);
+assert.equal(perfect.offset, 0.26);
+assert.equal(perfect.taps.length, 77);
+assert.deepEqual(perfect.taps, [
+  {time:2.870317,key:"D"},{time:3.243219,key:"D"},{time:3.989024,key:"D"},{time:4.361927,key:"R"},
+  {time:4.734829,key:"D"},{time:5.107732,key:"R"},{time:5.480634,key:"D"},{time:5.853536,key:"D"},
+  {time:6.226439,key:"D"},{time:6.972244,key:"D"},{time:7.345146,key:"R"},{time:7.718048,key:"D"},
+  {time:8.090951,key:"R"},{time:8.463853,key:"D"},{time:8.836756,key:"U"},{time:9.209658,key:"U"},
+  {time:9.955463,key:"U"},{time:10.328365,key:"R"},{time:10.701268,key:"U"},{time:11.07417,key:"R"},
+  {time:11.447073,key:"U"},{time:11.819975,key:"U"},{time:14.803195,key:"R"},{time:14.803195,key:"U"},
+  {time:15.176097,key:"R"},{time:15.176097,key:"U"},{time:15.548999,key:"D"},{time:15.921902,key:"R"},
+  {time:16.294804,key:"R"},{time:16.294804,key:"U"},{time:16.667707,key:"R"},{time:16.667707,key:"U"},
+  {time:17.040609,key:"D"},{time:17.413511,key:"L"},{time:17.786414,key:"U"},{time:17.786414,key:"R"},
+  {time:18.159316,key:"L"},{time:18.532219,key:"R"},{time:18.532219,key:"U"},{time:18.905121,key:"L"},
+  {time:19.278024,key:"R"},{time:19.278024,key:"U"},{time:19.650926,key:"L"},{time:20.023828,key:"D"},
+  {time:20.396731,key:"U"},{time:20.769633,key:"D"},{time:21.142536,key:"R"},{time:21.142536,key:"U"},
+  {time:21.888341,key:"R"},{time:21.888341,key:"U"},{time:22.261243,key:"D"},{time:22.634145,key:"U"},
+  {time:23.007048,key:"U"},{time:23.37995,key:"U"},{time:23.752853,key:"D"},{time:24.125755,key:"U"},
+  {time:24.125755,key:"R"},{time:24.498658,key:"U"},{time:24.498658,key:"R"},{time:24.87156,key:"U"},
+  {time:24.87156,key:"R"},{time:25.244462,key:"L"},{time:25.244462,key:"D"},{time:25.617365,key:"L"},
+  {time:25.617365,key:"D"},{time:25.990267,key:"R"},{time:25.990267,key:"U"},{time:26.36317,key:"R"},
+  {time:26.36317,key:"U"},{time:26.736072,key:"D"},{time:27.108975,key:"U"},{time:28.227682,key:"U"},
+  {time:28.600584,key:"D"},{time:28.973487,key:"U"},{time:28.973487,key:"R"},{time:29.346389,key:"R"},
+  {time:29.346389,key:"U"},
+]);
 assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
-console.log("Persisted Love$ick, On Your Mind, and Music and Me charts keep Alex's taps.");
+console.log("Persisted Love$ick, On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
