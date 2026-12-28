@@ -53,7 +53,7 @@ export const pages = [
       <div class="cover crate" aria-hidden="true"><b>Crate</b></div>
       <div><small>DJ preparation</small><h3>Crate</h3>
         <p>I built Crate to help DJs find their most-played Spotify tracks in music stores and organize Rekordbox playlists. Library data stays in the browser.</p>
-        ${link("https://alexdwu3.github.io/work/dj-crate/","See the workflow")}
+        ${link("https://alexdwu3.github.io/crate/","Open Crate")}
       </div>
     </section>
     <section>
