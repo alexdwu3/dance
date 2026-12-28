@@ -4,10 +4,10 @@ import "@fontsource/chakra-petch/latin-700-italic.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
-import tracks from "./tracks.json";
+import { levels } from "./levels";
 import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
-import { Music, Round, approachSeconds, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
+import { Music, Round, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
 import { renderTrackAbout } from "./track-info";
 const el = (id: string) => document.getElementById(id)!;
@@ -79,7 +79,7 @@ el("sound").onclick = () => {
     music.muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8M19 5q7 7 0 14",
   );
 };
-const levels = buildLevels(fromChart(featuredSong, featuredSong.audio.url), tracks);
+const testing = parent !== window && location.search === "?playtest";
 let level = 0;
 const progressKey = "dance:highestStarted";
 let highest = -1;
@@ -96,7 +96,17 @@ function dance() {
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
 el("track").textContent = "About this track";
-music.preload(song.audio);
+if (!testing) music.preload(song.audio);
+else {
+  el("skip").textContent = "Back to editor";
+  window.addEventListener("preview-chart", (event) => {
+    const { chart, index, audio } = (event as CustomEvent).detail;
+    levels[index] = {...chart, audio: ""};
+    buffer = audio;
+    bufferedUrl = "";
+    start(index);
+  });
+}
 
 el("title").onclick = () => {
   if (el("dance").hasAttribute("aria-busy")) return;
@@ -122,6 +132,11 @@ function finish(completed = false, error = false) {
   el("pause").textContent = "Pause";
   el("pause").setAttribute("aria-label", "Pause");
   music.stop();
+  if (testing) {
+    parent.postMessage({type:"chart-result",message:error ? "Could not play this audio." :
+      completed ? round.score+" pts · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
+    return;
+  }
   page("menu");
   el("next").hidden = !completed;
   el("next").textContent = level === levels.length - 1 ? "↺ Level 1" : "Next level →";
@@ -216,10 +231,12 @@ async function start(index = 0) {
     el("paused").hidden = true;
     el("pause").textContent = "Pause";
     el("pause").setAttribute("aria-label", "Pause");
-    highest = Math.max(highest, level);
-    try {
-      localStorage.setItem(progressKey, String(highest + 1));
-    } catch {}
+    if (!testing) {
+      highest = Math.max(highest, level);
+      try {
+        localStorage.setItem(progressKey, String(highest + 1));
+      } catch {}
+    }
     active = true;
     if (!remote) music.play(buffer!, song.duration, lastNoteTime(song));
     paint();

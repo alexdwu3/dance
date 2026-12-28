@@ -227,3 +227,20 @@ console.log(
   allKeyMash.score,
 );
 
+import { applyChart, clean, readChart, snap } from "./chart.ts";
+import { existsSync } from "node:fs";
+assert.equal(snap(1.36,120,.1,2),1.35);
+assert.equal(snap(1.36,120,.1,0),1.36);
+const clip={level:1,title:designed[0].title,artist:designed[0].artist,duration:20,bpm:120,offset:0,
+  taps:[{key:"R",time:2.125},{key:"U",time:2},{key:"L",time:2}]};
+assert.deepEqual(applyChart(clip,designed[0],1).notes,[[4,"UL"],[4.25,"R"]]);
+assert.throws(()=>readChart(clip,designed[1],2));
+assert.throws(()=>applyChart({...clip,taps:[]},designed[0],1));
+assert.equal(clean([...clip.taps,...clip.taps,{time:.05,key:"U"}],20).length,3);
+for (const [i, base] of designed.entries()){
+  const path = new URL("./charts/level-"+(i+1)+".json",import.meta.url);
+  if (existsSync(path)){
+    const edited = applyChart(JSON.parse(readFileSync(path,"utf8")),base,i+1);
+    assert.equal(playClean(edited).score,new Round(edited).notes.length*1000);
+  }
+}
