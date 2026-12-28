@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
-import { Round } from "./game.ts";
+import { Round, GHOST_PENALTY } from "./game.ts";
 import song from "./public/song.json" with { type: "json" };
 const round = new Round(song);
 for (const { key, time } of round.notes) {
   assert.equal(round.hit(key, time), "Perfect");
-  assert.equal(round.hit(key, time), "");
 }
 assert.equal(round.score, round.notes.length * 1000);
 assert.equal(round.max, round.notes.length);
 const test = new Round(song);
 assert.equal(test.hit("U", test.notes[0].time - 0.15), "Good");
-assert.equal(test.hit("R", test.notes[1].time - 0.23), "");
+assert.equal(test.hit("R", test.notes[1].time - 0.23), "Miss");
+assert.equal(test.combo, 0);
+assert.equal(test.score, 650 - GHOST_PENALTY);
 assert.equal(test.miss(test.notes[1].time + 0.22), true);
 assert.equal(test.combo, 0);
 assert.throws(() => new Round({ ...song, notes: [[3, "Z"]] }));
@@ -32,7 +33,8 @@ assert.equal(timing.hit(earlyNote.key, earlyNote.time - 0.15), "Good");
 assert.equal(timing.hit(onTime.key, onTime.time), "Perfect");
 assert.equal(timing.miss(lateNote.time + 0.12), false);
 assert.equal(timing.hit(lateNote.key, lateNote.time + 0.15), "Good");
-assert.equal(timing.hit(lateNote.key, lateNote.time + 0.15), "");
+assert.equal(timing.hit(lateNote.key, lateNote.time + 0.15), "Miss");
+assert.equal(timing.combo, 0);
 assert.equal(timing.miss(missNote.time + LATE_WINDOW - 0.01), false);
 assert.equal(missNote.done, false);
 assert.equal(timing.hit(missNote.key, missNote.time + LATE_WINDOW + 0.03), "Miss");
@@ -92,6 +94,10 @@ console.log(
 import {buildLevels, counts, chordCounts, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
+assert.equal(tracks[8].title, "Underground");
+assert.equal(tracks[8].artist, "f5ve");
+assert.equal(tracks[9].title, "perfect");
+assert.equal(tracks[9].artist, "capoxxo");
 assert.deepEqual(counts,[17,26,34,42,50,58,65,72,78,84]);
 assert.deepEqual(chordCounts,[0,0,2,4,6,8,11,14,17,20]);
 assert.deepEqual(approachTimes,[1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60]);
@@ -152,3 +158,63 @@ assert.equal(isLetterInitials("ABC"), true);
 assert.equal(isLetterInitials("A1!"), false);
 assert.equal(isLetterInitials("123"), false);
 console.log("Initials keep digits and symbols, uppercase letters, and reject whitespace.");
+
+const cleanHit = new Round(song);
+assert.equal(cleanHit.hit(cleanHit.notes[0].key, cleanHit.notes[0].time), "Perfect");
+assert.equal(cleanHit.score, 1000);
+assert.equal(cleanHit.combo, 1);
+assert.equal(cleanHit.hits, 1);
+assert.equal(cleanHit.max, 1);
+
+const chordSong = { ...song, notes: [[3, "LR"], [8, "U"], [12, "D"]] };
+const chordRound = new Round(chordSong);
+const [leftNote, rightNote, upNote] = chordRound.notes;
+assert.equal(chordRound.hit("L", leftNote.time), "Perfect");
+assert.equal(chordRound.hit("R", rightNote.time), "Perfect");
+assert.equal(chordRound.combo, 2);
+assert.equal(chordRound.score, 2000);
+assert.equal(chordRound.hit("U", upNote.time), "Perfect");
+assert.equal(chordRound.score, 3000);
+assert.equal(chordRound.hits, 3);
+
+const ghost = new Round(song);
+assert.equal(ghost.hit(ghost.notes[0].key, ghost.notes[0].time), "Perfect");
+assert.equal(ghost.hit(ghost.notes[0].key, ghost.notes[0].time), "Miss");
+assert.equal(ghost.combo, 0);
+assert.equal(ghost.score, 1000 - GHOST_PENALTY);
+assert.equal(ghost.hits, 1);
+assert.equal(ghost.hit("D", ghost.notes[0].time), "Miss");
+assert.equal(ghost.score, 1000 - 2 * GHOST_PENALTY);
+
+function playClean(chart) {
+  const played = new Round(chart);
+  for (const { key, time } of played.notes) played.hit(key, time);
+  return played;
+}
+function mashChart(chart, keys, step) {
+  const mashed = new Round(chart);
+  for (let t = 0; t <= chart.duration; t += step)
+    for (const key of keys) mashed.hit(key, t);
+  mashed.miss(chart.duration);
+  return mashed;
+}
+const mashLevel = buildLevels(preview, tracks)[0];
+const cleanLevel = playClean(mashLevel);
+assert.equal(cleanLevel.score, cleanLevel.notes.length * 1000);
+const sameKeyMash = mashChart(mashLevel, mashLevel.notes[0][1][0], 0.05);
+const allKeyMash = mashChart(mashLevel, "ULRD", 0.04);
+assert.ok(sameKeyMash.score < cleanLevel.score, "same-key mashing scored " + sameKeyMash.score + " vs clean " + cleanLevel.score);
+assert.ok(allKeyMash.score < cleanLevel.score, "all-key mashing scored " + allKeyMash.score + " vs clean " + cleanLevel.score);
+assert.ok(sameKeyMash.max < cleanLevel.max);
+assert.ok(allKeyMash.max < cleanLevel.max);
+console.log(
+  "Ghost taps break combo and cost",
+  GHOST_PENALTY,
+  "pts. Clean",
+  cleanLevel.score,
+  "same-key mash",
+  sameKeyMash.score,
+  "all-key mash",
+  allKeyMash.score,
+);
+
