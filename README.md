@@ -38,8 +38,8 @@ When replacing bundled songs or editing the original files in Git, run `node cha
 - Landing shows Dance and Explore portfolio. Keep the name, role and availability on the portfolio hub.
 - Dance explains WASD, arrows and touch. Start always launches level 1 directly, including after a reload with previous progress. Offer level selection from the portfolio hub and results only. Keep the direct portfolio path available during play.
 - After a song, briefly show the score and turn the four targets into navigation. Keep next level, replay, score submission and track info optional.
-- Up opens the personal greeting, 2026 highlights, NYC or remote senior engineering availability, contact links and the real photo of Ruby and Juju. No duplicate About heading.
+- Up opens the personal greeting, 2026 highlights, NYC or remote senior engineering availability, contact links and a portrait of Alex. No duplicate About heading.
 - Left combines work history, education and the public résumé. Keep the five-person team size consistent in the PDF and on screen. Omit private contact details from the public PDF.
 - Right features Crate and Dance, including source and playback links for Dance.
-- Down opens the seven portfolio photos in a scrollable gallery. Check full-size navigation and Escape.
+- Down opens the seven portfolio photos, including Ruby and Juju, in a scrollable gallery. Check full-size navigation and Escape.
 - Test the hub and dialogs with keyboard, pointer and touch at desktop and mobile sizes.

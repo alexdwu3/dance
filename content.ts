@@ -35,7 +35,7 @@ export const pages = [
       <p class="opening">I'm open to senior software engineering roles in NYC or remote.</p>
       <footer>${link("mailto:alexdwu3@gmail.com","Email")} ${link("https://github.com/alexdwu3","GitHub")} ${link("https://www.linkedin.com/in/alexdwu3/","LinkedIn")}</footer>
     </div>
-    <figure><img src="./gallery/5.webp" alt="Two black cats curled up together on a checkered rug" /><figcaption>Ruby &amp; Juju, my two cats</figcaption></figure>
+    <figure><img src="./alex.webp" alt="Alex Wu" width="2048" height="1408" /></figure>
   </div>`,
   `<div class="folio experience">
     <footer><a href="./Alexander_Wu_Resume.pdf" download>Download résumé ↓</a> ${link("./Alexander_Wu_Resume.pdf","Open PDF")}</footer>
