@@ -11,7 +11,7 @@ async function scores(level:number, entry?:Row):Promise<Row[]> {
   if(!Array.isArray(data)) throw Error();
   return data;
 }
-export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID()){
+export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false){
   const dialog=document.querySelector("dialog")!;
   const article=document.querySelector("article")!;
   dialog.classList.add("picker");
@@ -80,6 +80,27 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
       }
     }
     refresh();
+  }
+  if (completed) {
+    const final = current === songs.length - 1;
+    dialog.setAttribute("aria-label", "Level results");
+    get("h2").textContent = points.toLocaleString("en-US") + " pts";
+    get(".choices").hidden = get(".selection").hidden = true;
+    const actions = document.createElement("div");
+    actions.className = "roundActions";
+    actions.innerHTML = `<button class="launch">${final ? "Play Level 1" : "Next level"} →</button>
+      <button>Replay</button><button>Level select</button>`;
+    const [next, replay, select] = actions.querySelectorAll("button");
+    next.onclick = () => { dialog.close(); start(final ? 0 : current + 1); };
+    replay.onclick = () => { dialog.close(); start(current); };
+    select.onclick = () => {
+      actions.remove();
+      dialog.setAttribute("aria-label", "Select level");
+      get("h2").textContent = "Select level";
+      get(".choices").hidden = get(".selection").hidden = false;
+      buttons[current].focus();
+    };
+    get(".rank").before(actions);
   }
   choose(current);
   dialog.showModal();

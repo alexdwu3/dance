@@ -874,3 +874,18 @@ dialog.picker {
   .picker form {font-size:14px}
   .launch {padding:0 12px}
 }
+.picker [hidden] { display:none }
+.roundActions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:0 0 14px;
+}
+.roundActions .launch {grid-column:1/-1; min-height:54px; font-size:23px}
+.roundActions button:not(.launch) {
+  border:1px solid #a4beff80;
+  border-radius:32px;
+  min-height:42px;
+  font-size:16px;
+}
+.roundActions button:hover {filter:brightness(1.12);border-color:white}

@@ -59,7 +59,7 @@ function openPage(i: number) {
   if (i === 2)
     el("demo").onclick = () => {
       dialog.close();
-      selectLevel();
+      dance();
     };
 }
 el("back").onclick = () => dialog.close();
@@ -77,6 +77,18 @@ el("sound").onclick = () => {
 };
 const levels = buildLevels(fromChart(featuredSong, featuredSong.audio.url), tracks);
 let level = 0;
+const progressKey = "dance:highestStarted";
+let highest = -1;
+try {
+  const saved = Number(localStorage.getItem(progressKey));
+  if (Number.isInteger(saved) && saved >= 1 && saved <= levels.length)
+    highest = saved - 1;
+} catch {}
+function dance() {
+  if (dialog.open) return;
+  if (highest < 0) start(0);
+  else selectLevel(highest);
+}
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
 el("track").textContent = "tune: " + song.title + " — " + song.artist;
@@ -129,18 +141,17 @@ function finish(completed = false, error = false) {
       ? "↻  Try again"
       : `▶  Dance · Level ${level + 1}`;
   el("dance").removeAttribute("aria-busy");
-  if (!completed && !error) el("again").onclick = () => selectLevel();
-  else el("again").onclick = () => start(level);
+  el("again").onclick = () => start(level);
   lastScore = completed ? round.score : 0;
-  if (lastScore) selectLevel();
+  if (completed) picker(levels, level, start, lastScore, runId, true);
 }
 el("skip").onclick = () => finish();
-el("again").onclick = () => start(level);
-function selectLevel() {
+function selectLevel(selected = level) {
   if(!active && !dialog.open && !el("dance").hasAttribute("aria-busy"))
-    picker(levels,level,start,lastScore,runId);
+    picker(levels,selected,start,selected === level ? lastScore : 0,runId);
 }
-el("levels").onclick = el("dance").onclick = () => selectLevel();
+el("levels").onclick = () => selectLevel();
+el("dance").onclick = dance;
 el("next").onclick = () => start((level + 1) % levels.length);
 async function start(index = 0) {
   if (active || el("dance").hasAttribute("aria-busy")) return;
@@ -195,6 +206,10 @@ async function start(index = 0) {
       return a;
     });
     page("play");
+    highest = Math.max(highest, level);
+    try {
+      localStorage.setItem(progressKey, String(highest + 1));
+    } catch {}
     active = true;
     if (!remote) music.play(buffer!, song.duration, lastNoteTime(song));
     paint();
@@ -321,6 +336,6 @@ window.addEventListener("keydown", (e) => {
     e.target === body &&
     !e.repeat
   )
-    selectLevel();
+    dance();
 });
 import("./glints").catch(() => {});
