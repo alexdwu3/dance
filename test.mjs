@@ -427,3 +427,19 @@ import order from "./level-order.json" with {type:"json"};
 assert.deepEqual([...order].sort((a,b)=>a-b),tracks.map((_,i)=>i+1));
 assert.deepEqual(order.slice(2,6).map(id=>tracks[id-1].title),
   ["Under Your Spell","claws","On Your Mind","Music and Me"]);
+
+import { fitsClip } from "./game.ts";
+assert.ok(fitsClip(29.9,30));
+assert.ok(fitsClip(29.85,30));
+assert.ok(!fitsClip(29.8,30));
+const accuracyRound = new Round({...song, bpm:120,offset:0,notes:[[4,"UL"],[8,"D"]]});
+assert.equal(accuracyRound.accuracyLabel,"—");
+accuracyRound.hit("U",2);
+assert.equal(accuracyRound.accuracyLabel,"100%");
+accuracyRound.hit("L",2.12);
+assert.equal(accuracyRound.accuracyLabel,"82.5%");
+accuracyRound.miss(5);
+assert.equal(accuracyRound.accuracyLabel,"55%");
+accuracyRound.hit("R",5);
+assert.equal(accuracyRound.accuracyLabel,"51.7%");
+console.log("Clip tolerance and live accuracy passed");

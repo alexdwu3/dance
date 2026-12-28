@@ -11,7 +11,7 @@ import {
   type HistoryData,
   type Published,
 } from "./charts-api";
-import { Round } from "./game";
+import { Round, fitsClip } from "./game";
 import {
   applyChart,
   clean,
@@ -555,7 +555,7 @@ async function loadAudio(replacement?: File, remove = false) {
     const decoded = await ctx.decodeAudioData(bytes);
     if (token !== loadToken) return;
     // Browser decode can report iTunes previews a little under 30 seconds.
-    if (decoded.duration + 0.15 < base.duration) throw new RangeError();
+    if (!fitsClip(decoded.duration, base.duration)) throw new RangeError();
     let remembered = true;
     if (replacement)
       try {

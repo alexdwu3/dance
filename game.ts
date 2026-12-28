@@ -17,6 +17,11 @@ export const LATE_WINDOW = HIT_WINDOW;
 // A press with no open note of that direction is a ghost tap: break combo,
 // subtract points, and show Miss so mashing cannot match a clean chart.
 export const GHOST_PENALTY = 100;
+// Decoders may trim a fraction of a second from the end of a clip.
+// This allowance stays inside the chart's reserved outro.
+export function fitsClip(seconds: number, duration: number) {
+  return seconds + 0.15 >= duration;
+}
 export const FADE_SECONDS = 0.6;
 export function judgeOffset(delta: number) {
   const offset = Math.abs(delta);
@@ -45,6 +50,14 @@ export class Round {
   combo = 0;
   max = 0;
   hits = 0;
+  get accuracy() {
+    const judged = this.notes.filter(note => note.done).length;
+    return judged ? this.score / (judged * 10) : null;
+  }
+  get accuracyLabel() {
+    const value = this.accuracy;
+    return value === null ? "—" : Number(value.toFixed(1)) + "%";
+  }
   notes: { time: number; key: string; done: boolean }[];
   constructor(song: Song) {
     this.notes = song.notes.flatMap(([beat, keys]) =>

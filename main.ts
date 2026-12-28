@@ -8,7 +8,7 @@ import { levels as catalog, loadPublishedCharts } from "./levels";
 import order from "./level-order.json";
 import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
-import { Music, Round, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
+import { Music, Round, fitsClip, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
 import { renderTrackAbout } from "./track-info";
 const el = (id: string) => document.getElementById(id)!;
@@ -156,9 +156,10 @@ function finish(completed = false, error = false) {
   el("pause").textContent = "Pause";
   el("pause").setAttribute("aria-label", "Pause");
   music.stop();
+  if (completed) round.miss(Infinity);
   if (testing) {
     parent.postMessage({type:"chart-result",message:error ? "Could not play this audio." :
-      completed ? round.score+" pts · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
+      completed ? round.score+" pts · "+round.accuracyLabel+" accuracy · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
     return;
   }
   page("menu");
@@ -175,7 +176,7 @@ function finish(completed = false, error = false) {
       best = Math.max(best, Number(localStorage.getItem(key)) || 0);
       localStorage.setItem(key, String(best));
     } catch {}
-    text = `Level ${level + 1} · ${round.score} pts · ${Math.round((round.hits / round.notes.length) * 100)}% hit · ${round.max}× combo · Best ${best}`;
+    text = `Level ${level + 1} · ${round.score} pts · ${round.accuracyLabel} accuracy · ${round.max}× combo · Best ${best}`;
   }
   el("summary").textContent = text;
   el("again").textContent = completed
@@ -186,7 +187,7 @@ function finish(completed = false, error = false) {
   el("dance").removeAttribute("aria-busy");
   el("again").onclick = () => start(level);
   lastScore = completed ? round.score : 0;
-  if (completed) picker(levels, level, start, lastScore, runId, true);
+  if (completed) picker(levels, level, start, lastScore, runId, true, round.accuracyLabel);
 }
 el("skip").onclick = () => finish();
 el("pause").onclick = () => setPaused(!paused);
@@ -230,7 +231,7 @@ async function start(index = 0) {
         buffer=decoded;
         bufferedUrl=song.audio;
       }
-      if (!(song.duration <= buffer.duration + 0.05)) throw Error();
+      if (!fitsClip(buffer.duration, song.duration)) throw Error();
     }
     if (id !== seq) return;
     if (remote && music.media?.duration && song.duration > music.media.duration + 0.5)
@@ -304,6 +305,7 @@ async function start(index = 0) {
 }
 function paint(word = "") {
   el("score").textContent = String(round.score).padStart(5, "0");
+  el("accuracy").textContent = round.accuracyLabel;
   el("combo").textContent = round.combo + "×";
   const label = el("judge");
   clearTimeout(judgement);

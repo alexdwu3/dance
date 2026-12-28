@@ -76,7 +76,7 @@ function initialsForm(score:number, save:(initials:string)=>void){
   queueMicrotask(()=>inputs[0].focus());
   return form;
 }
-export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false){
+export function picker(songs:Song[], current:number, start:(i:number)=>void, points=0, run=crypto.randomUUID(), completed=false, accuracy=""){
   const dialog=document.querySelector("dialog")!;
   const article=document.querySelector("article")!;
   dialog.classList.add("picker");
@@ -179,7 +179,10 @@ export function picker(songs:Song[], current:number, start:(i:number)=>void, poi
   if (completed) {
     const final = current === songs.length - 1;
     dialog.setAttribute("aria-label", "Level results");
-    get("h2").textContent = points.toLocaleString("en-US") + " pts";
+    const percent = document.createElement("span");
+    percent.className = "resultAccuracy";
+    percent.textContent = accuracy + " accuracy";
+    get("h2").replaceChildren(points.toLocaleString("en-US") + " pts", percent);
     get(".choices").hidden = get(".selection").hidden = true;
     get(".played .tune").textContent = played.title + " — " + played.artist;
     get(".played").hidden = false;
