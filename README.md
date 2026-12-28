@@ -21,7 +21,7 @@ Level 1 lasts 20 seconds. Levels 2–10 last 30 seconds. The level picker shows 
 
     {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
 
-Each chart follows that song's whole-beat accents, with at most one attack per beat. Slot order is not a difficulty target. The default first level retains its original chart. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
+Each chart follows that song's whole-beat accents, with at most one attack per beat. Slot order is not a difficulty target. Level 1 is a 20-second chart for Into the Groove. Test each replacement by ear and run npm test and npm run build. Changing a track retains the level's rankings. The homepage listening note describes the featured track independently.
 
 ## Global scores
 

@@ -94,7 +94,13 @@ console.log(
 import {buildLevels, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
-assert.equal(tracks[0].title, "Confusion (Pump Panel Reconstruction Mix)");
+assert.equal(tracks[0].title, "Into the Groove");
+assert.equal(tracks[0].artist, "Madonna");
+assert.equal(tracks[1].title, "Love$ick");
+assert.equal(tracks[1].artist, "Mura Masa feat. A$AP Rocky");
+assert.equal(tracks[4].title, "Music and Me");
+assert.equal(tracks[4].artist, "fakemink");
+assert.equal(tracks[5].title, "Under Your Spell");
 assert.equal(tracks[6].title, "Sfire 6");
 assert.equal(tracks[6].artist, "Sfire");
 assert.equal(tracks[8].title, "Underground");
@@ -259,3 +265,44 @@ for (const [i, base] of designed.entries()){
     assert.equal(playClean(edited).score,new Round(edited).notes.length*1000);
   }
 }
+const lovesick = JSON.parse(readFileSync(new URL("./charts/level-2.json", import.meta.url), "utf8"));
+assert.equal(lovesick.level, 2);
+assert.equal(lovesick.title, "Love$ick");
+assert.equal(lovesick.artist, "Mura Masa feat. A$AP Rocky");
+assert.equal(lovesick.duration, 30);
+assert.equal(lovesick.bpm, 178);
+assert.equal(lovesick.offset, 0.04);
+assert.equal(lovesick.taps.length, 31);
+assert.deepEqual(lovesick.taps, [
+  {time:1.725393,key:"D"},{time:3.073708,key:"D"},{time:4.422022,key:"D"},{time:5.770337,key:"D"},
+  {time:7.118652,key:"U"},{time:8.466966,key:"U"},{time:9.815281,key:"U"},{time:10.489438,key:"U"},
+  {time:11.163596,key:"U"},{time:12.51191,key:"D"},{time:13.186067,key:"R"},{time:13.860225,key:"D"},
+  {time:14.534382,key:"R"},{time:15.208539,key:"U"},{time:16.556854,key:"U"},{time:17.231011,key:"U"},
+  {time:17.905169,key:"D"},{time:18.579326,key:"R"},{time:19.253483,key:"D"},{time:19.92764,key:"R"},
+  {time:20.601798,key:"U"},{time:21.950112,key:"U"},{time:22.62427,key:"U"},{time:23.298427,key:"D"},
+  {time:23.972584,key:"R"},{time:24.646742,key:"U"},{time:25.320899,key:"R"},{time:25.995056,key:"U"},
+  {time:27.343371,key:"U"},{time:28.017528,key:"U"},{time:28.691685,key:"D"},
+]);
+const musicAndMe = JSON.parse(readFileSync(new URL("./charts/level-5.json", import.meta.url), "utf8"));
+assert.equal(musicAndMe.level, 5);
+assert.equal(musicAndMe.title, "Music and Me");
+assert.equal(musicAndMe.artist, "fakemink");
+assert.equal(musicAndMe.duration, 30);
+assert.equal(musicAndMe.bpm, 93.1);
+assert.equal(musicAndMe.offset, 0.06);
+assert.equal(musicAndMe.taps.length, 43);
+assert.deepEqual(musicAndMe.taps, [
+  {time:1.993405,key:"D"},{time:2.637873,key:"D"},{time:3.282342,key:"D"},{time:4.571278,key:"D"},
+  {time:5.215747,key:"D"},{time:5.860215,key:"D"},{time:7.149151,key:"D"},{time:7.79362,key:"D"},
+  {time:8.438088,key:"L"},{time:8.438088,key:"R"},{time:9.727025,key:"D"},{time:10.371493,key:"R"},
+  {time:10.371493,key:"L"},{time:11.015961,key:"R"},{time:11.015961,key:"U"},{time:12.304898,key:"D"},
+  {time:12.949366,key:"L"},{time:12.949366,key:"R"},{time:13.593835,key:"R"},{time:13.593835,key:"U"},
+  {time:14.882771,key:"D"},{time:15.52724,key:"R"},{time:15.52724,key:"U"},{time:16.171708,key:"R"},
+  {time:17.460644,key:"D"},{time:18.105113,key:"U"},{time:18.105113,key:"R"},{time:18.749581,key:"R"},
+  {time:20.682986,key:"D"},{time:21.00522,key:"R"},{time:21.649689,key:"U"},{time:22.616391,key:"R"},
+  {time:23.260859,key:"D"},{time:23.583093,key:"R"},{time:24.227562,key:"U"},{time:25.194264,key:"L"},
+  {time:25.838733,key:"D"},{time:26.160967,key:"R"},{time:26.805435,key:"U"},{time:27.772137,key:"R"},
+  {time:27.772137,key:"L"},{time:28.416606,key:"D"},{time:29.383308,key:"U"},
+]);
+assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
+console.log("Persisted Love$ick and Music and Me charts keep Alex's taps.");
