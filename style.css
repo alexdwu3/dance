@@ -196,6 +196,58 @@ a:hover,
 #sound:hover {
   background: #020548;
 }
+#pause {
+  position: fixed;
+  right: calc(clamp(16px, 3vw, 48px) + 56px);
+  top: max(20px, 4dvh);
+  min-width: 84px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #fff9;
+  border-radius: 23px;
+  background: #00076588;
+  font: italic 700 15px "Chakra Petch", sans-serif;
+}
+#pause:hover {
+  background: #020548;
+}
+#tune {
+  position: fixed;
+  top: calc(4dvh + 62px);
+  left: 4vw;
+  right: 4vw;
+  margin: 0;
+  max-width: min(72vw, 640px);
+  font: italic 700 clamp(13px, 1.3vw, 18px) "Chakra Petch", sans-serif;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 6px navy;
+  overflow-wrap: anywhere;
+}
+#paused {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: #04084ee6;
+  border: 1px solid #8aabff66;
+  text-align: center;
+}
+#paused[hidden] {
+  display: none;
+}
+#paused b {
+  font: italic 700 clamp(28px, 5vw, 42px) "Chakra Petch", sans-serif;
+}
+#paused span {
+  color: var(--accent);
+  font: italic 700 15px "Chakra Petch", sans-serif;
+}
 body:not([data-page="intro"]) #intro {
   opacity: 0;
   transform: scale(1.5);
@@ -389,7 +441,7 @@ em {
   position: fixed;
   top: 0;
 }
-body:not([data-page="play"]) :is(#center, kbd, #hud, #progress),
+body:not([data-page="play"]) :is(#center, kbd, #hud, #progress, #tune, #pause, #paused),
 body:not([data-page="menu"]) #end,
 [data-page="menu"] #skip {
   display: none;
@@ -620,6 +672,17 @@ object {
     height: 38px;
     top: 10px;
   }
+  #pause {
+    right: calc(clamp(16px, 3vw, 48px) + 46px);
+    top: 10px;
+    min-width: 74px;
+    height: 38px;
+    font-size: 13px;
+  }
+  #tune {
+    top: calc(10px + 52px);
+    font-size: 13px;
+  }
   [data-page="play"] #skip {
     bottom: 0;
   }
@@ -748,6 +811,8 @@ em, h3 { font-weight: 700; letter-spacing: -.035em; }
   #title { max-width: 96vw; gap: 7px; }
   #track { max-width: 80vw; }
   #hud { gap: 15px; font-size: 11px; }
+  #tune { max-width: 92vw; }
+  #pause { right: 62px; }
 }
 
 #judge {

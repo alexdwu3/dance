@@ -100,6 +100,12 @@ export class Music {
   muted = false;
   start = 0;
   usingMedia = false;
+  paused = false;
+  pausedHeard = 0;
+  pausedClock = 0;
+  heldBuffer?: AudioBuffer;
+  playDuration = 0;
+  playLastHit = 0;
   activate() {
     this.ctx ??= new AudioContext({ latencyHint: "interactive" });
     this.gain ??= this.ctx.createGain();
@@ -127,17 +133,16 @@ export class Music {
   play(buffer: AudioBuffer, duration: number, lastHitTime = duration) {
     this.stop();
     this.usingMedia = false;
-    const c = this.ctx!,
-      s = (this.source = c.createBufferSource()),
-      fade = (this.fade = c.createGain());
-    s.buffer = buffer;
-    s.connect(fade).connect(this.gain!);
-    this.start = c.currentTime + 0.12;
-    this.scheduleFade(fade, duration, lastHitTime);
-    s.start(this.start, 0, duration);
+    this.heldBuffer = buffer;
+    this.playDuration = duration;
+    this.playLastHit = lastHitTime;
+    const c = this.ctx!;
+    this.startBuffer(0, c.currentTime + 0.12);
   }
   async playUrl(url: string, duration: number, lastHitTime: number) {
     this.stop();
+    this.playDuration = duration;
+    this.playLastHit = lastHitTime;
     const audio = this.ensureMedia();
     if (audio.src !== url) audio.src = url;
     audio.currentTime = 0;
@@ -153,9 +158,15 @@ export class Music {
     if (!c) return 0;
     return c.outputLatency || c.baseLatency || 0;
   }
+  clock() {
+    if (this.usingMedia && this.media) return this.media.currentTime;
+    const c = this.ctx!;
+    return c.currentTime - this.start;
+  }
   time() {
     // Align judgment with heard audio. Media currentTime is the decode
     // clock, so subtract output latency the same way buffer playback does.
+    if (this.paused) return this.pausedHeard;
     const delay = this.latency();
     if (this.usingMedia && this.media)
       return Math.max(0, this.media.currentTime - delay);
@@ -163,9 +174,36 @@ export class Music {
     return c.currentTime - this.start - delay;
   }
   ended() {
-    return !!(this.usingMedia && this.media?.ended);
+    return !this.paused && !!(this.usingMedia && this.media?.ended);
+  }
+  pause() {
+    if (this.paused) return;
+    this.pausedHeard = this.time();
+    this.pausedClock = this.clock();
+    this.paused = true;
+    this.holdFade();
+    if (this.usingMedia) this.media?.pause();
+    else {
+      try {
+        this.source?.stop();
+      } catch {}
+      this.source = undefined;
+    }
+  }
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    if (this.usingMedia && this.media) {
+      const c = this.ctx;
+      if (c) this.start = c.currentTime - this.media.currentTime;
+      this.rescheduleFade();
+      void this.media.play();
+      return;
+    }
+    if (this.heldBuffer) this.startBuffer(this.pausedClock);
   }
   stop() {
+    this.paused = false;
     try {
       this.source?.stop();
     } catch {}
@@ -181,6 +219,7 @@ export class Music {
       } catch {}
     }
     this.usingMedia = false;
+    this.heldBuffer = undefined;
   }
   private ensureMedia() {
     if (!this.media) {
@@ -208,11 +247,36 @@ export class Music {
       audio.volume = this.muted ? 0 : 0.8;
     }
   }
+  private startBuffer(offset: number, when = this.ctx!.currentTime) {
+    const c = this.ctx!,
+      s = (this.source = c.createBufferSource()),
+      fade = (this.fade = c.createGain());
+    s.buffer = this.heldBuffer!;
+    s.connect(fade).connect(this.gain!);
+    this.start = when - offset;
+    this.scheduleFade(fade, this.playDuration, this.playLastHit);
+    s.start(when, offset, Math.max(0, this.playDuration - offset));
+  }
+  private holdFade() {
+    if (!this.fade || !this.ctx) return;
+    const gain = this.fade.gain,
+      now = this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+  }
+  private rescheduleFade() {
+    if (!this.fade) return;
+    this.holdFade();
+    this.scheduleFade(this.fade, this.playDuration, this.playLastHit);
+  }
   private scheduleFade(fade: GainNode, duration: number, lastHitTime: number) {
     const begin = fadeStart(duration, lastHitTime);
-    fade.gain.setValueAtTime(1, this.start + begin);
+    const now = this.ctx?.currentTime ?? this.start;
+    if (this.start + begin > now)
+      fade.gain.setValueAtTime(1, this.start + begin);
+    else fade.gain.setValueAtTime(1, now);
     if (begin < duration)
-      fade.gain.linearRampToValueAtTime(0, this.start + duration);
+      fade.gain.linearRampToValueAtTime(0, Math.max(now, this.start + duration));
   }
 }
 

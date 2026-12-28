@@ -21,6 +21,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let round: Round,
   seq = 0,
   active = false,
+  paused = false,
   buffer: AudioBuffer | undefined,
   bufferedUrl = "",
   judgement = 0;
@@ -31,6 +32,8 @@ function page(p: string) {
   el("intro").inert = p !== "intro";
   el("end").inert = p !== "menu";
   el("skip").inert = p === "menu";
+  el("pause").hidden = p !== "play";
+  el("pause").inert = p !== "play";
 }
 page("intro");
 const targets = [...keys].map((key, i) => {
@@ -91,7 +94,7 @@ function dance() {
 }
 let lastScore = 0, runId = crypto.randomUUID();
 let song = levels[level];
-el("track").textContent = "tune: " + song.title + " — " + song.artist;
+el("track").textContent = "About this track";
 music.preload(song.audio);
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -114,9 +117,22 @@ el("title").onclick = () => {
   dialog.showModal();
   dialog.scrollTop = 0;
 };
+function setPaused(next: boolean) {
+  if (!active || paused === next) return;
+  paused = next;
+  if (paused) music.pause();
+  else music.resume();
+  el("paused").hidden = !paused;
+  el("pause").textContent = paused ? "Resume" : "Pause";
+  el("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
+}
 function finish(completed = false, error = false) {
   seq++;
   active = false;
+  paused = false;
+  el("paused").hidden = true;
+  el("pause").textContent = "Pause";
+  el("pause").setAttribute("aria-label", "Pause");
   music.stop();
   page("menu");
   el("next").hidden = !completed;
@@ -146,6 +162,7 @@ function finish(completed = false, error = false) {
   if (completed) picker(levels, level, start, lastScore, runId, true);
 }
 el("skip").onclick = () => finish();
+el("pause").onclick = () => setPaused(!paused);
 function selectLevel(selected = level) {
   if(!active && !dialog.open && !el("dance").hasAttribute("aria-busy"))
     picker(levels,selected,start,selected === level ? lastScore : 0,runId);
@@ -206,6 +223,11 @@ async function start(index = 0) {
       return a;
     });
     page("play");
+    el("tune").textContent = "tune: " + song.title + " — " + song.artist;
+    paused = false;
+    el("paused").hidden = true;
+    el("pause").textContent = "Pause";
+    el("pause").setAttribute("aria-label", "Pause");
     highest = Math.max(highest, level);
     try {
       localStorage.setItem(progressKey, String(highest + 1));
@@ -215,6 +237,10 @@ async function start(index = 0) {
     paint();
     function tick() {
       if (id !== seq) return;
+      if (paused) {
+        requestAnimationFrame(tick);
+        return;
+      }
       const t = music.time();
       if (music.ended() && t < song.duration - 0.25) return finish(false, true);
       if (t >= song.duration || music.ended()) return finish(true);
@@ -303,7 +329,7 @@ function heardTime(stamp?: number) {
   return delay > 0 && delay < 0.2 ? now - delay : now;
 }
 function press(i: number, stamp?: number) {
-  if (!active) return;
+  if (!active || paused) return;
   const t = heardTime(stamp);
   const word = round.hit(keys[i], t);
   if (word) {
@@ -326,6 +352,11 @@ function press(i: number, stamp?: number) {
 }
 window.addEventListener("keydown", (e) => {
   if (e.metaKey || e.altKey || e.ctrlKey || dialog.open) return;
+  if (e.key === "Escape" && state() === "play") {
+    e.preventDefault();
+    if (!e.repeat) setPaused(!paused);
+    return;
+  }
   if (e.key === "Escape" && state() !== "menu") return finish();
   const i = Math.max(
     letters.indexOf(e.key.toUpperCase()),
