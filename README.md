@@ -25,7 +25,7 @@ Each chart follows that song's whole-beat accents, with at most one attack per b
 
 ## Charts and global scores
 
-See [the editor guide](charts/README.md). The editor authenticates through the owner account at https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/admin. Keep DANCE_OWNER_EMAIL in the hosted worker environment. Local development allows offline editing and JSON export only.
+See [the editor guide](charts/README.md). The editor checks the shared password at /editor-access. Configure DANCE_EDITOR_PASSWORD as a secret in the hosted worker environment. Anyone with the password can edit and publish. Local development allows offline editing and JSON export only.
 
 GET /charts returns one snapshot of current overrides. GET /charts?level=1 returns that published chart or 404 for an original. POST /charts?level=1 requires an editor credential. The publish and restore actions check the previously loaded revision to prevent overwriting newer work. Live chart data contains no audio.
 

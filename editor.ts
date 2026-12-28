@@ -634,9 +634,7 @@ window.onmessage = (e) => {
 const lock = el("lock") as HTMLDialogElement;
 const versions = el("versions") as HTMLDialogElement;
 const keyName = "dance:editor-access";
-let key = new URLSearchParams(location.hash.slice(1)).get("access") ?? "";
-if (location.hash)
-  window.history.replaceState(null, "", location.pathname + location.search);
+let key = "";
 try {
   key ||= sessionStorage.getItem(keyName) ?? "";
 } catch {}
@@ -651,21 +649,59 @@ function signOut(message: string) {
   document.body.dataset.locked = "true";
   el("auth-status").textContent = message;
   if (!lock.open) lock.showModal();
+  field("passcode").focus();
 }
 window.addEventListener("editor-expired", () =>
-  signOut("Access expired. Sign in again to continue."),
+  signOut("Session expired. Enter your password again."),
 );
 lock.addEventListener("cancel", (e) => e.preventDefault());
 el("logout").onclick = async () => {
   try {
     await admin(1, key, "logout");
   } finally {
-    signOut("Signed out of the editor.");
+    signOut("Editor locked.");
   }
 };
-async function startEditor() {
+const unlock = el("unlock") as HTMLFormElement;
+unlock.onsubmit = async (event) => {
+  event.preventDefault();
+  const submit = unlock.querySelector("button")!;
+  if (submit.disabled) return;
+  submit.disabled = true;
+  el("auth-status").textContent = "Checking password…";
+  try {
+    const response = await fetch(SCORES_HOST + "/editor-access", {
+      method: "POST",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ password: field("passcode").value }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok)
+      throw Error(
+        response.status === 401
+          ? "Incorrect password."
+          : "Editor access unavailable. Try again.",
+      );
+    const data = await response.json();
+    if (typeof data.key !== "string" || !data.key)
+      throw Error("Invalid response.");
+    key = data.key;
+    unlock.reset();
+    await startEditor(true);
+  } catch (error) {
+    el("auth-status").textContent =
+      error instanceof Error ? error.message : "Try again.";
+    field("passcode").select();
+  } finally {
+    submit.disabled = false;
+  }
+};
+async function startEditor(fresh = false) {
   document.body.dataset.locked = "true";
-  lock.showModal();
+  if (!lock.open) lock.showModal();
   if (!key) {
     if (import.meta.env.DEV) {
       lock.close();
@@ -679,7 +715,7 @@ async function startEditor() {
   }
   el("auth-status").textContent = "Checking access…";
   try {
-    await admin(1, key, "verify");
+    if (!fresh) await admin(1, key, "verify");
     if (!(await loadPublishedCharts()))
       throw Error("Chart store unavailable. Reload to retry.");
     let remembered = 0;

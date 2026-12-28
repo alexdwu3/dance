@@ -10,7 +10,7 @@
       <a href="../" aria-label="Back to Dance">◢ DANCE</a
       ><span>Chart editor</span>
       <div class="space"></div>
-      <button id="logout">Sign out</button>
+      <button id="logout">Lock editor</button>
       <button id="export">Export JSON</button>
       <button id="history">History</button>
       <button id="draft">Save draft</button>
@@ -124,14 +124,19 @@
     </main>
     <dialog id="lock">
       <h2>Chart editor</h2>
-      <p id="auth-status">
-        Sign in with the site owner’s ChatGPT account to edit Dance.
-      </p>
-      <a
-        class="signin"
-        href="https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/admin"
-        >Sign in with ChatGPT →</a
-      >
+      <form id="unlock">
+        <label for="passcode">Editor password</label>
+        <input
+          id="passcode"
+          type="password"
+          autocomplete="current-password"
+          required
+          maxlength="128"
+          autofocus
+        />
+        <button type="submit" class="signin">Unlock editor</button>
+        <p id="auth-status" role="status"></p>
+      </form>
     </dialog>
     <dialog id="versions">
       <button id="done">Back to editor</button>

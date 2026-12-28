@@ -436,3 +436,7 @@ dialog#versions{width:min(92vw,580px);height:auto;max-height:80dvh;padding:24px;
 #entries span{flex:1;overflow-wrap:anywhere}
 #entries small{display:block;color:var(--ice);margin:6px 0}
 @media(max-width:520px){#entries>div{flex-wrap:wrap}#entries span{flex-basis:100%}}
+#lock form{margin-top:18px}
+#lock input{width:100%;min-width:0;font-size:17px}
+#lock .signin{margin:2px 0 0}
+#auth-status:empty{display:none}

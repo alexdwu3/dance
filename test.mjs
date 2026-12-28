@@ -418,7 +418,7 @@ const editorHtml = readFileSync(new URL("./editor/index.html", import.meta.url),
 const editorSource = readFileSync(new URL("./editor.ts", import.meta.url), "utf8");
 assert.match(editorHtml, /id="publish"/);
 for(const id of ["history","draft","export","restore"])assert.ok(editorHtml.includes('id="'+id+'"'));
-assert.ok(editorHtml.includes("/admin"));
-assert.ok(!editorSource.includes('field("passcode")'));
+assert.ok(!editorHtml.includes("/admin") && editorHtml.includes('id="passcode"'));
+assert.ok(editorSource.includes("/editor-access"));
 assert.ok(editorSource.includes("expected: revisions[index]"));
-console.log("Editor has owner sign-in, draft backups, history and version-aware publishing.");
+console.log("Editor has server password validation, draft backups, history and version-aware publishing.");
