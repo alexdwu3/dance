@@ -1,4 +1,4 @@
-// Files are stored only in this browser. Never include audio in exported charts.
+// Files are stored only in this browser. Never include audio in published charts.
 let database: Promise<IDBDatabase> | undefined;
 function openStore() {
   return (database ??= new Promise<IDBDatabase>((resolve, reject) => {

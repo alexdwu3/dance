@@ -10,9 +10,7 @@
       <a href="../" aria-label="Back to Dance">◢ DANCE</a
       ><span>Chart editor</span>
       <div class="space"></div>
-      <button id="import">Import JSON</button
-      ><input id="json" hidden type="file" accept=".json" />
-      <button id="export">Export JSON ↓</button>
+      <button id="publish">Publish</button>
     </header>
     <main>
       <section class="intro">
@@ -116,11 +114,24 @@
           <b>03　Playtest</b>
           <p>
             Test at full speed without submitting scores. Drafts stay in this
-            browser. Export JSON to keep a copy or hand it to Grok Bot.
+            browser until you publish the current level.
           </p>
         </div>
       </section>
     </main>
+    <dialog id="lock">
+      <form id="unlock" method="dialog">
+        <p>Enter the passcode to edit levels 1–10.</p>
+        <input
+          id="passcode"
+          type="password"
+          autocomplete="off"
+          aria-label="Passcode"
+        />
+        <button type="submit">Unlock</button>
+        <p id="lock-error" hidden>Wrong passcode</p>
+      </form>
+    </dialog>
     <dialog id="preview"><button id="close">← Editor</button></dialog>
     <script type="module" src="../editor.ts"></script>
   </body>

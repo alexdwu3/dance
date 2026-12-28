@@ -3,7 +3,8 @@ import "@fontsource/orbitron/latin-900.css";
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-700-italic.css";
 import "./editor.css";
-import { levels } from "./levels";
+import { levels, loadPublishedCharts } from "./levels";
+import { publishChart } from "./charts-api";
 import { Round } from "./game";
 import {
   applyChart,
@@ -61,7 +62,7 @@ function save() {
     localStorage.setItem(storage(), JSON.stringify(draft));
     el("save").textContent = "Saved locally";
   } catch {
-    el("save").textContent = "Storage unavailable · Export to save";
+    el("save").textContent = "Storage unavailable";
   }
 }
 function checkpoint() {
@@ -414,7 +415,9 @@ el("speed").onchange = () => {
 };
 document.addEventListener("keydown", (e) => {
   if (
+    document.body.dataset.locked === "true" ||
     preview.open ||
+    lock.open ||
     e.target instanceof HTMLInputElement ||
     e.target instanceof HTMLSelectElement
   )
@@ -579,35 +582,22 @@ field("file").onchange = () => {
   field("file").value = "";
   if (file) void loadAudio(file);
 };
-el("import").onclick = () => field("json").click();
-field("json").onchange = async () => {
-  const file = field("json").files?.[0];
-  if (!file) return;
-  field("json").value = "";
-  try {
-    const chart = readChart(JSON.parse(await file.text()), base, index + 1);
-    stop();
-    checkpoint();
-    draft = chart;
-    update();
-    status("Imported");
-  } catch (e) {
-    status(e instanceof Error ? e.message : "Invalid chart");
-  }
-};
-el("export").onclick = () => {
+el("publish").onclick = async () => {
   stop();
   if (!draft.taps.length) return status("Add an arrow first.");
-  const link = document.createElement("a");
-  link.download = "level-" + (index + 1) + ".json";
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(draft, null, 2) + "\n"], {
-      type: "application/json",
-    }),
-  );
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
-  status("Exported · Save to charts/" + link.download);
+  const button = el("publish") as HTMLButtonElement;
+  button.disabled = true;
+  status("Publishing…");
+  try {
+    const chart = readChart(draft, base, index + 1);
+    await publishChart(chart);
+    await loadPublishedCharts();
+    status("Published · Level " + (index + 1) + " is live");
+  } catch {
+    status("Publish failed · Live chart store is unavailable");
+  } finally {
+    button.disabled = false;
+  }
 };
 let game: HTMLIFrameElement | undefined;
 el("test").onclick = () => {
@@ -648,4 +638,40 @@ window.onmessage = (e) => {
   preview.close();
   status(e.data.message);
 };
-choose(0);
+const lock = el("lock") as HTMLDialogElement;
+const unlockKey = "dance:editor-unlocked";
+function unlocked() {
+  try {
+    return sessionStorage.getItem(unlockKey) === "1";
+  } catch {
+    return false;
+  }
+}
+function setLocked(on: boolean) {
+  document.body.dataset.locked = on ? "true" : "false";
+  if (on) {
+    lock.showModal();
+    field("passcode").focus();
+  } else if (lock.open) lock.close();
+}
+lock.addEventListener("cancel", (event) => event.preventDefault());
+el("unlock").onsubmit = (event) => {
+  event.preventDefault();
+  if (field("passcode").value !== "perfect") {
+    el("lock-error").hidden = false;
+    field("passcode").select();
+    return;
+  }
+  try {
+    sessionStorage.setItem(unlockKey, "1");
+  } catch {}
+  el("lock-error").hidden = true;
+  setLocked(false);
+};
+async function startEditor() {
+  await loadPublishedCharts();
+  choose(0);
+}
+if (unlocked()) setLocked(false);
+else setLocked(true);
+void startEditor();

@@ -130,11 +130,38 @@ h1 {
   flex-wrap: wrap;
 }
 #test,
+#publish,
 #play.on {
   background: var(--ice);
   color: #070f37;
   border-color: var(--ice);
   font-weight: bold;
+}
+body[data-locked="true"] header,
+body[data-locked="true"] main {
+  pointer-events: none;
+  user-select: none;
+  filter: blur(7px);
+}
+#lock {
+  margin: auto;
+  padding: 22px;
+  border: 1px solid #465d99;
+  border-radius: 16px;
+}
+#lock::backdrop {
+  background: #060b25cc;
+}
+#lock form {
+  display: grid;
+  gap: 12px;
+}
+#lock input {
+  cursor: text;
+}
+#lock-error {
+  color: var(--warm);
+  margin: 0;
 }
 #rec {
   color: var(--warm);
@@ -332,6 +359,12 @@ dialog {
   height: 100dvh;
   max-width: none;
   max-height: none;
+}
+dialog#lock {
+  width: min(92vw, 360px);
+  height: fit-content;
+  max-width: min(92vw, 360px);
+  max-height: fit-content;
 }
 iframe {
   border: 0;

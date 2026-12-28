@@ -26,3 +26,5 @@ Each chart follows that song's whole-beat accents, with at most one attack per b
 ## Global scores
 
 picker.ts uses https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=1 (levels 1–10). GET returns up to five results. POST uses a text/plain JSON body with initials, points and run (UUID). The live scores API currently stores only three uppercase letters A–Z. Rankings sort by score then earliest submission. Scores are self-reported. The separate hosted worker checks achievable point totals and trims to five atomically. Update its limits if arrow counts or scoring change. The leaderboard is optional during play.
+
+The chart editor publishes with the same host at `/charts?level=1` (levels 1–10). GET returns the published chart JSON. POST uses a text/plain JSON body with the chart. The game loads those published charts after the files in `charts/`. The live scores worker currently has no `/charts` route, so Publish cannot update the live game until that route is added and deployed. Local `npm run dev` stores published charts in memory for the development server.

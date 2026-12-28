@@ -4,7 +4,7 @@ import "@fontsource/chakra-petch/latin-700-italic.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
-import { levels } from "./levels";
+import { levels, loadPublishedCharts } from "./levels";
 import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
 import { Music, Round, approachSeconds, isRemoteAudio, lastNoteTime, type Song } from "./game";
@@ -80,6 +80,7 @@ el("sound").onclick = () => {
   );
 };
 const testing = parent !== window && location.search === "?playtest";
+if (!testing) await loadPublishedCharts();
 let level = 0;
 const progressKey = "dance:highestStarted";
 let highest = -1;
