@@ -227,6 +227,21 @@ console.log(
   allKeyMash.score,
 );
 
+import { projectAudio } from "./editor-audio.ts";
+const editorPage = "https://alexdwu3.github.io/dance/editor/";
+for (const track of tracks) {
+  const url = projectAudio(track.audio, editorPage);
+  assert.equal(url?.href, track.audio);
+}
+assert.equal(
+  projectAudio("flux.mp3", editorPage)?.href,
+  "https://alexdwu3.github.io/dance/flux.mp3",
+);
+assert.equal(projectAudio("../secret.mp3", editorPage), undefined);
+assert.equal(projectAudio("javascript:alert(1)", editorPage), undefined);
+assert.equal(projectAudio("", editorPage), undefined);
+console.log("Editor audio accepts configured preview URLs and project files.");
+
 import { applyChart, clean, readChart, snap } from "./chart.ts";
 import { existsSync } from "node:fs";
 assert.equal(snap(1.36,120,.1,2),1.35);

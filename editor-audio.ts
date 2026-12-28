@@ -27,10 +27,17 @@ export async function clip(key: string, file?: File | null) {
     tx.onabort = () => reject(tx.error);
   });
 }
-export function projectAudio(path: string) {
+export function projectAudio(path: string, href = location.href) {
   if (!path) return;
-  const root = new URL("../", location.href);
+  const root = new URL("../", href);
   const url = new URL(path, root);
+  // Game tracks may stream a CORS-enabled HTTPS preview. Keep same-origin
+  // files inside the project path so a relative URL cannot escape it.
+  if (
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    url.origin !== root.origin
+  )
+    return url;
   if (url.origin === root.origin && url.pathname.startsWith(root.pathname))
     return url;
 }
