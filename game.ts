@@ -14,6 +14,9 @@ export const PERFECT_WINDOW = 0.095;
 export const HIT_WINDOW = 0.18;
 export const EARLY_WINDOW = HIT_WINDOW;
 export const LATE_WINDOW = HIT_WINDOW;
+// A press with no open note of that direction is a ghost tap: break combo,
+// subtract points, and show Miss so mashing cannot match a clean chart.
+export const GHOST_PENALTY = 100;
 export const FADE_SECONDS = 0.6;
 export function judgeOffset(delta: number) {
   const offset = Math.abs(delta);
@@ -73,7 +76,7 @@ export class Round {
     return missed;
   }
   hit(key: string, t: number) {
-    const missed = this.miss(t);
+    this.miss(t);
     const n = this.notes
       .filter((n) => {
         if (n.done || n.key !== key) return false;
@@ -81,7 +84,11 @@ export class Round {
         return delta < 0 ? -delta <= EARLY_WINDOW : delta <= LATE_WINDOW;
       })
       .sort((a, b) => Math.abs(a.time - t) - Math.abs(b.time - t))[0];
-    if (!n) return missed ? "Miss" : "";
+    if (!n) {
+      this.combo = 0;
+      this.score = Math.max(0, this.score - GHOST_PENALTY);
+      return "Miss";
+    }
     n.done = true;
     this.max = Math.max(this.max, ++this.combo);
     this.hits++;
