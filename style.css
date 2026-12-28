@@ -985,6 +985,12 @@ dialog.picker {
   min-height:48px;
   font-size:18px;
 }
+.saveNote {
+  margin:0;
+  color:#ffb098;
+  font:italic 700 14px "Chakra Petch", sans-serif;
+}
+.saveNote[hidden] { display:none; }
 @media(max-width:520px){
   .actions :is(#again,#next,#levels){font-size:14px; padding:0 10px}
   .rank {padding:12px}

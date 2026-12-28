@@ -1,6 +1,7 @@
 import type {Song} from "./game";
 import featuredSong from "./featured-song.json";
 import {renderTrackAbout} from "./track-info";
+import {isCompleteInitials, isLetterInitials, normalizeInitialChar, takeInitials} from "./initials";
 const api = "https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=";
 type Row = {points:number; initials:string; run:string};
 async function scores(level:number, entry?:Row):Promise<Row[]> {
@@ -22,18 +23,20 @@ function initialsForm(score:number, save:(initials:string)=>void){
       <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Second initial">
       <input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Third initial">
     </div>
+    <p class="saveNote" hidden></p>
     <button type="submit">Save score</button>`;
   const inputs=[...form.querySelectorAll<HTMLInputElement>("input")];
+  const note=form.querySelector<HTMLElement>(".saveNote")!;
   const letters=()=>inputs.map(input=>input.value).join("");
   const fill=(value:string, from=0)=>{
-    const chars=value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,3-from).split("");
+    const chars=takeInitials(value, 3-from);
     chars.forEach((char,i)=>{inputs[from+i].value=char});
     inputs[Math.min(2, from+chars.length)]?.focus();
   };
   inputs.forEach((input,i)=>{
     input.oninput=()=>{
-      const next=input.value.toUpperCase().replace(/[^A-Z]/g,"");
-      input.value=next.slice(-1);
+      input.value=normalizeInitialChar(input.value);
+      note.hidden=true;
       if(input.value && i<2) inputs[i+1].focus();
     };
     input.onkeydown=e=>{
@@ -54,10 +57,17 @@ function initialsForm(score:number, save:(initials:string)=>void){
   form.onsubmit=e=>{
     e.preventDefault();
     const initials=letters();
-    if(!/^[A-Z]{3}$/.test(initials)){
+    if(!isCompleteInitials(initials) || inputs.some(input=>!input.value)){
+      note.hidden=true;
       (inputs.find(input=>!input.value)??inputs[0]).focus();
       return;
     }
+    if(!isLetterInitials(initials)){
+      note.hidden=false;
+      note.textContent="The leaderboard only saves three letters A–Z.";
+      return;
+    }
+    note.hidden=true;
     save(initials);
   };
   queueMicrotask(()=>inputs[0].focus());

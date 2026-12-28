@@ -115,3 +115,20 @@ for (const track of tracks) {
   assert.notEqual(track.title, featuredSong.title);
 }
 console.log("Track info stays tied to the featured song or the played level track.");
+
+import {isCompleteInitials, isLetterInitials, normalizeInitialChar, takeInitials} from "./initials.ts";
+assert.equal(normalizeInitialChar("a"), "A");
+assert.equal(normalizeInitialChar("1"), "1");
+assert.equal(normalizeInitialChar("!"), "!");
+assert.equal(normalizeInitialChar("-"), "-");
+assert.equal(normalizeInitialChar(" "), "");
+assert.equal(normalizeInitialChar("\t"), "");
+assert.deepEqual(takeInitials("a1! z", 3), ["A","1","!"]);
+assert.deepEqual(takeInitials("x y-z", 3), ["X","Y","-"]);
+assert.equal(isCompleteInitials("A1!"), true);
+assert.equal(isCompleteInitials("A1"), false);
+assert.equal(isCompleteInitials("A A"), false);
+assert.equal(isLetterInitials("ABC"), true);
+assert.equal(isLetterInitials("A1!"), false);
+assert.equal(isLetterInitials("123"), false);
+console.log("Initials keep digits and symbols, uppercase letters, and reject whitespace.");
