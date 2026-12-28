@@ -94,6 +94,10 @@ console.log(
 import {buildLevels, counts, chordCounts, approachTimes, approachSeconds} from "./game.ts";
 import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
+assert.equal(tracks[8].title, "Underground");
+assert.equal(tracks[8].artist, "f5ve");
+assert.equal(tracks[9].title, "perfect");
+assert.equal(tracks[9].artist, "capoxxo");
 assert.deepEqual(counts,[17,26,34,42,50,58,65,72,78,84]);
 assert.deepEqual(chordCounts,[0,0,2,4,6,8,11,14,17,20]);
 assert.deepEqual(approachTimes,[1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60]);
@@ -126,6 +130,34 @@ for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...previ
 assert.deepEqual(buildLevels(preview)[0].notes.map(([b,k])=>Math.round(b)+k),
   "6D 8L 11R 13D 15L 17R 18D 19U 21R 23U 26D 28L 30D 32L 35D 37D 39L".split(" "));
 assert.equal(new Round(buildLevels(preview,tracks)[0]).notes.length, 17);
+
+import {isFeaturedTrack, featuredListeningNote} from "./track-info.ts";
+assert.equal(isFeaturedTrack(preview, featuredSong), true);
+assert.equal(isFeaturedTrack(tracks[0], featuredSong), false);
+assert.match(featuredListeningNote(featuredSong), /Altogether/);
+assert.match(featuredListeningNote(featuredSong), /33 times/);
+for (const track of tracks) {
+  assert.equal(isFeaturedTrack(track, featuredSong), false);
+  assert.notEqual(track.title, featuredSong.title);
+}
+console.log("Track info stays tied to the featured song or the played level track.");
+
+import {isCompleteInitials, isLetterInitials, normalizeInitialChar, takeInitials} from "./initials.ts";
+assert.equal(normalizeInitialChar("a"), "A");
+assert.equal(normalizeInitialChar("1"), "1");
+assert.equal(normalizeInitialChar("!"), "!");
+assert.equal(normalizeInitialChar("-"), "-");
+assert.equal(normalizeInitialChar(" "), "");
+assert.equal(normalizeInitialChar("\t"), "");
+assert.deepEqual(takeInitials("a1! z", 3), ["A","1","!"]);
+assert.deepEqual(takeInitials("x y-z", 3), ["X","Y","-"]);
+assert.equal(isCompleteInitials("A1!"), true);
+assert.equal(isCompleteInitials("A1"), false);
+assert.equal(isCompleteInitials("A A"), false);
+assert.equal(isLetterInitials("ABC"), true);
+assert.equal(isLetterInitials("A1!"), false);
+assert.equal(isLetterInitials("123"), false);
+console.log("Initials keep digits and symbols, uppercase letters, and reject whitespace.");
 
 const cleanHit = new Round(song);
 assert.equal(cleanHit.hit(cleanHit.notes[0].key, cleanHit.notes[0].time), "Perfect");
@@ -185,3 +217,4 @@ console.log(
   "all-key mash",
   allKeyMash.score,
 );
+

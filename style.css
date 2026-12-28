@@ -985,6 +985,12 @@ dialog.picker {
   min-height:48px;
   font-size:18px;
 }
+.saveNote {
+  margin:0;
+  color:#ffb098;
+  font:italic 700 14px "Chakra Petch", sans-serif;
+}
+.saveNote[hidden] { display:none; }
 @media(max-width:520px){
   .actions :is(#again,#next,#levels){font-size:14px; padding:0 10px}
   .rank {padding:12px}
@@ -996,6 +1002,25 @@ dialog.picker {
   .launch {padding:0 12px}
 }
 .picker [hidden] { display:none }
+.played {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+.played .tune {
+  font-size: clamp(16px, 3.6vw, 20px);
+}
+.aboutTrack {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 0;
+  font: italic 700 16px "Chakra Petch", sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.aboutTrack:hover { color: var(--accent); }
+.trackInfo { margin: 4px 0 8px; }
+.trackInfo h2 { margin-bottom: 12px; }
 .roundActions {
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1010,3 +1035,16 @@ dialog.picker {
   font-size:16px;
 }
 .roundActions button:hover {filter:brightness(1.12);border-color:white}
+dialog.picker.results {
+  max-height: 98dvh;
+  padding-bottom: 16px;
+}
+.picker.results #back { padding: 10px 0 4px; }
+.picker.results h2 { margin: 4px 0 10px; }
+.picker.results .played { margin-bottom: 8px; }
+.picker.results .roundActions { margin-bottom: 8px; }
+.picker.results .roundActions .launch { min-height: 48px; }
+.picker.results .rank { min-height: 0; padding: 12px 16px; }
+.picker.results .saveScore { gap: 8px; margin: 6px 0 10px; padding: 10px 12px 12px; }
+.picker.results .initials input { height: 60px; font-size: 28px; }
+.picker.results .standing { padding: 2px 0; }

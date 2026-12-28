@@ -9,6 +9,7 @@ import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
 import { Music, Round, approachSeconds, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
+import { renderTrackAbout } from "./track-info";
 const el = (id: string) => document.getElementById(id)!;
 const body = document.body,
   dialog = document.querySelector("dialog")!,
@@ -97,23 +98,10 @@ let song = levels[level];
 el("track").textContent = "About this track";
 music.preload(song.audio);
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
 el("title").onclick = () => {
   if (el("dance").hasAttribute("aria-busy")) return;
-  const { title, artist, album, albumReleaseDate, listening } = featuredSong;
-  const heading = document.createElement("h2");
-  heading.textContent = title;
-  const note = document.createElement("p");
-  note.textContent = `${artist}’s “${title}” was my most-played track in the ${listening.days} days ending ${dateFormat.format(new Date(listening.ending))}. I played it ${listening.plays} times.`;
-  const release = document.createElement("p");
-  const record = document.createElement("i");
-  record.textContent = album;
-  release.append("It’s on ", record, `, released ${dateFormat.format(new Date(albumReleaseDate))}.`);
-  article.replaceChildren(heading, note, release);
-  dialog.setAttribute("aria-label", "About " + title);
+  renderTrackAbout(article, featuredSong, featuredSong);
+  dialog.setAttribute("aria-label", "About " + featuredSong.title);
   dialog.showModal();
   dialog.scrollTop = 0;
 };

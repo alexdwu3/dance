@@ -25,4 +25,4 @@ The generator places arrows on the beat grid. The default first level retains it
 
 ## Global scores
 
-picker.ts uses https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=1 (levels 1–10). GET returns up to five results. POST uses a text/plain JSON body with initials (three uppercase letters), points and run (UUID). Rankings sort by score then earliest submission. Scores are self-reported. The separate hosted worker checks achievable point totals and trims to five atomically. Update its limits if arrow counts or scoring change. The leaderboard is optional during play.
+picker.ts uses https://alexwu-dance-scores.ample-cod-8725.chatgpt.site/scores?level=1 (levels 1–10). GET returns up to five results. POST uses a text/plain JSON body with initials, points and run (UUID). The live scores API currently stores only three uppercase letters A–Z. Rankings sort by score then earliest submission. Scores are self-reported. The separate hosted worker checks achievable point totals and trims to five atomically. Update its limits if arrow counts or scoring change. The leaderboard is optional during play.
