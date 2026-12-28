@@ -7,7 +7,7 @@ import "./style.css";
 import tracks from "./tracks.json";
 import {picker} from "./picker";
 import featuredSong from "./featured-song.json";
-import { Music, Round, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
+import { Music, Round, approachSeconds, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
 import { renderTrackAbout } from "./track-info";
 const el = (id: string) => document.getElementById(id)!;
@@ -242,7 +242,7 @@ async function start(index = 0) {
         ")";
       el("progress").style.width = Math.max(0, (100 * t) / song.duration) + "%";
       round.notes.forEach((n, i) => {
-        const p = 1 + (t - n.time) / (1.22 - level*.032),
+        const p = 1 + (t - n.time) / approachSeconds(level),
           a = notes[i];
         a.hidden = n.done || p < 0;
         if (!a.hidden) {
