@@ -314,7 +314,7 @@ em {
   inset: 19%;
   rotate: var(--rot);
   background: center/contain no-repeat url("./arrow.webp");
-  filter: drop-shadow(0 2px 2px #19013b) drop-shadow(0 0 5px #ff2792);
+  filter: drop-shadow(0 0 2px #030634) drop-shadow(0 2px 2px #030634) drop-shadow(0 0 5px #caff4099);
 }
 .note::after {
   content: "";
@@ -322,8 +322,8 @@ em {
   inset: 19%;
   rotate: var(--rot);
   mask: center/contain no-repeat url("./arrow.webp");
-  background: linear-gradient(125deg, #ffcdf5 10%, #fa0b89 55%, #ff5fc4 70%, #fff);
-  opacity: .61;
+  background: linear-gradient(125deg, #f6ffad 8%, var(--lime) 34%, #a6ed00 58%, #eaff72 75%, #baff00);
+  opacity: .82;
 }
 .burst,.spark {
   position:absolute;
