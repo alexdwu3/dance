@@ -379,12 +379,14 @@ export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
       notes.length=0;
     }
     if (!(bpm>=90 && bpm<=180 && Number.isFinite(offset))) throw Error("Invalid track timing");
+    // Level 1 stays 20 seconds. Levels 2-10 use 29 seconds of the ~30s preview.
+    const duration = i ? 29 : 20;
     // Levels 1-2 stay on whole beats when they fit. Later levels add offbeats,
     // then half or quarter steps if the track needs a denser grid.
     const chords = chordCounts[i];
     const attacks = total-chords;
     const first = Math.ceil((1.65-offset)*bpm/60);
-    const last = Math.floor((19.6-offset)*bpm/60);
+    const last = Math.floor((duration-0.4-offset)*bpm/60);
     const span = last-first;
     let div = 1;
     if (i >= 2) div = 2;
@@ -408,6 +410,6 @@ export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
       notes.push([beat,key]);
       previous=key;
     }
-    return {...track,notes,duration:20};
+    return {...track,notes,duration};
   });
 }

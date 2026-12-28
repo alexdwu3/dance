@@ -115,7 +115,14 @@ for (const slots of [[],tracks,...[90,137,180].map(bpm=>Array(10).fill({...previ
   const levels=buildLevels(preview,slots);
   assert.deepEqual(levels.map(l=>new Round(l).notes.length),counts);
   for(const [i,l] of levels.entries()){
-    assert.equal(l.duration,20);
+    assert.equal(l.duration, i ? 29 : 20);
+    const last = lastNoteTime(l);
+    if (i) {
+      assert.ok(last > 27, `level ${i+1} last note ${last} should cover the longer chart`);
+      assert.ok(last <= 28.6 + 1e-6);
+    } else {
+      assert.ok(last <= 19.6 + 1e-6);
+    }
     assert.equal(l.notes.filter(([,keys])=>keys.length===2).length, chordCounts[i]);
     const beats = l.notes.map(([beat])=>beat);
     assert.equal(new Set(beats).size, beats.length);

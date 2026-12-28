@@ -15,9 +15,9 @@ The ending fade starts after the last note’s hit window so that note can be he
 Click the track name to view the play count, listening window and album release date. Update `listening` and `albumReleaseDate` in `featured-song.json` with each refresh. The count and period come from the Last.fm snapshot in alexdwu3.github.io’s src/data/top-track.json. Dates use YYYY-MM-DD.
 
 
-## Ten 20-second levels
+## Ten levels
 
-Grok Bot can edit individual entries of tracks.json, ordered 1–10. A null uses the featured preview. Replace a slot with an object like the following, using a licensed, CORS-enabled HTTPS audio URL or a path relative to public/. Provide at least 20 seconds of playback. Use 90–180 BPM (double or halve the tempo when appropriate). Offset is the first downbeat in seconds from the start of the audio.
+Level 1 lasts 20 seconds. Levels 2–10 last 29 seconds. Grok Bot can edit individual entries of tracks.json, ordered 1–10. A null uses the featured preview. Replace a slot with an object like the following, using a licensed, CORS-enabled HTTPS audio URL or a path relative to public/. Provide at least 20 seconds of playback for level 1 and at least 29 seconds for levels 2–10. Use 90–180 BPM (double or halve the tempo when appropriate). Offset is the first downbeat in seconds from the start of the audio.
 
     {"title":"Track title","artist":"Artist","audio":"tracks/02.mp3","bpm":128,"offset":0.12}
 
