@@ -44,14 +44,18 @@
         <h1>Alexander<br />Wu</h1>
       </div>
       <div id="hud">
+        <div>Level <b id="level">1</b></div>
         <div>Score <b id="score">00000</b></div>
         <div>Combo <b id="combo">0</b></div>
       </div>
       <div id="progress"></div>
       <button id="skip">skip to portfolio</button>
       <div id="end">
-        <output id="summary"></output
-        ><button id="again">↻ &nbsp;Play again</button>
+        <output id="summary"></output>
+        <div class="actions">
+          <button id="again">↻ Play again</button>
+          <button id="next" hidden>Next level →</button>
+        </div>
       </div>
     </main>
     <button id="sound" aria-label="Mute audio">

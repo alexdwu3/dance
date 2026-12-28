@@ -60,3 +60,21 @@ console.log(
   "fade starts",
   previewFade,
 );
+
+import {buildLevels} from "./game.ts";
+const levels = buildLevels(preview);
+assert.deepEqual(levels.map(l=>l.duration),[20,25,preview.duration]);
+const [easy, medium, original] = levels.map(l=>new Round(l).notes);
+assert.deepEqual(easy.filter(n=>n.time<10), original.filter(n=>n.time<10));
+assert.ok(easy.length < medium.length && medium.length < original.length);
+assert.equal(levels[2], preview);
+for (const [i, notes] of [easy, medium].entries()) {
+  assert.ok(notes.at(-1).time < levels[i].duration - HIT_WINDOW);
+  assert.equal(new Set(notes.map(n=>n.time)).size,notes.length);
+  for (const [j,n] of notes.entries()) {
+    assert.ok(original.some(o=>o.time === n.time && o.key === n.key));
+    if (n.time>=10 && i===0) assert.ok(n.time-notes[j-1].time>=.95);
+    if (n.time>=10 && i===1) assert.ok(n.time-notes[j-2].time>=1.45);
+  }
+}
+console.log("Level note counts",easy.length,medium.length,original.length);

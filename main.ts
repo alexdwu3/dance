@@ -5,7 +5,7 @@ import "@fontsource/jersey-10/latin-400.css";
 import "@fontsource/bungee/latin-400.css";
 import "./style.css";
 import featuredSong from "./featured-song.json";
-import { Music, Round, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
+import { Music, Round, buildLevels, fromChart, isRemoteAudio, lastNoteTime, type Song } from "./game";
 import { pages, labels } from "./content";
 const el = (id: string) => document.getElementById(id)!;
 const body = document.body,
@@ -72,7 +72,9 @@ el("sound").onclick = () => {
     music.muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8M19 5q7 7 0 14",
   );
 };
-const song = fromChart(featuredSong, featuredSong.audio.url);
+const levels = buildLevels(fromChart(featuredSong, featuredSong.audio.url));
+let level = 0;
+let song = levels[level];
 el("track").textContent = "tune: " + song.title + " — " + song.artist;
 music.preload(song.audio);
 
@@ -101,7 +103,8 @@ function finish(completed = false, error = false) {
   active = false;
   music.stop();
   page("menu");
-  if (error) el("skip").inert = false;
+  el("next").hidden = !completed;
+  el("next").textContent = level === levels.length - 1 ? "↺ Level 1" : "Next level →";
   el("lanes").replaceChildren();
   el("judge").textContent = "";
   targets.forEach((b, i) => b.setAttribute("aria-label", labels[i]));
@@ -113,20 +116,26 @@ function finish(completed = false, error = false) {
       best = Math.max(best, Number(localStorage.getItem(key)) || 0);
       localStorage.setItem(key, String(best));
     } catch {}
-    text = `${round.score} pts · ${Math.round((round.hits / round.notes.length) * 100)}% hit · ${round.max}× combo · Best ${best}`;
+    text = `Level ${level + 1} · ${round.score} pts · ${Math.round((round.hits / round.notes.length) * 100)}% hit · ${round.max}× combo · Best ${best}`;
   }
   el("summary").textContent = text;
   el("again").textContent = completed
     ? "↻  Play again"
     : error
       ? "↻  Try again"
-      : "▶  Dance";
+      : `▶  Dance · Level ${level + 1}`;
   el("dance").removeAttribute("aria-busy");
 }
 el("skip").onclick = () => finish();
-el("again").onclick = el("dance").onclick = () => start();
-async function start() {
+el("again").onclick = () => start(level);
+el("dance").onclick = () => start(0);
+el("next").onclick = () => start((level + 1) % levels.length);
+async function start(index = 0) {
   if (active || el("dance").hasAttribute("aria-busy")) return;
+  level = index;
+  song = levels[level];
+  el("level").textContent = String(level + 1);
+  el("next").hidden = true;
   const id = ++seq;
   el("dance").setAttribute("aria-busy", "true");
   el("again").textContent = "Loading…";

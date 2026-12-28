@@ -213,3 +213,31 @@ export function fromChart(
   });
   return { title, artist, bpm, offset, duration, audio, notes };
 }
+
+// Keep chart timestamps intact. Easier levels omit notes instead of slowing the song.
+export function buildLevels(full: Song): Song[] {
+  function singles(seconds: number, easy: boolean): Song {
+    const duration = Math.min(seconds, full.duration);
+    const notes: Song["notes"] = [];
+    let previous = -Infinity;
+    let lastGap = Infinity;
+    for (const [beat, keys] of full.notes) {
+      const t = full.offset + beat * 60 / full.bpm;
+      if (t > duration - .4) break;
+      const gap = t - previous;
+      if (gap < .47) continue;
+      if (t >= 10) {
+        // Rest after each quick pair. Vary the easy spacing to avoid alternating
+        // between the same two directions on repeating four-note patterns.
+        const minimum = easy ? (notes.length % 4 === 2 ? 1.45 : .95)
+                             : (lastGap < .95 ? .95 : .47);
+        if (gap < minimum) continue;
+      }
+      notes.push([beat, keys[0]]);
+      lastGap = gap;
+      previous = t;
+    }
+    return { ...full, notes, duration };
+  }
+  return [singles(20, true), singles(25, false), full];
+}
