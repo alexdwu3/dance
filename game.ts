@@ -310,8 +310,56 @@ export function fromChart(
   return { title, artist, bpm, offset, duration, audio, notes };
 }
 
-export const counts = [17,21,25,29,33,37,41,46,51,56];
+export const counts = [17,26,34,42,50,58,65,72,78,84];
+export const chordCounts = [0,0,2,4,6,8,11,14,17,20];
+// Level 1 keeps the original 1.22s travel. Later levels speed up faster and
+// level 10 finishes well below the old 0.932s approach.
+export const approachTimes = [1.22,1.14,1.06,0.98,0.90,0.83,0.76,0.70,0.65,0.60];
+const offbeatRatios = [0,0,0.28,0.32,0.36,0.40,0.44,0.48,0.50,0.52];
+export function approachSeconds(level: number) {
+  return approachTimes[level] ?? approachTimes[0];
+}
 type Track = Pick<Song,"title"|"artist"|"audio"|"bpm"|"offset">;
+function claimSlot(slot: number, used: Set<number>, maxSlot: number) {
+  if (!used.has(slot)) return slot;
+  for (let d = 1; d <= maxSlot; d++) {
+    if (slot + d <= maxSlot && !used.has(slot + d)) return slot + d;
+    if (slot - d >= 0 && !used.has(slot - d)) return slot - d;
+  }
+  throw Error("Chart grid is too small");
+}
+function placeSlots(attacks: number, maxSlot: number, div: number, ratio: number) {
+  const used = new Set<number>();
+  const slots: number[] = [];
+  for (let j = 0; j < attacks; j++) {
+    const slot = claimSlot(Math.round(j * maxSlot / Math.max(1, attacks - 1)), used, maxSlot);
+    used.add(slot);
+    slots.push(slot);
+  }
+  slots.sort((a, b) => a - b);
+  if (ratio > 0 && div >= 2) {
+    const target = Math.max(1, Math.round(attacks * ratio));
+    const isOffbeat = (slot: number) => slot % div !== 0;
+    let have = slots.filter(isOffbeat).length;
+    for (let i = 1; i < slots.length - 1 && have < target; i++) {
+      if (isOffbeat(slots[i])) continue;
+      const next = [slots[i] + 1, slots[i] - 1].find((slot) =>
+        slot > slots[i - 1] &&
+        slot < slots[i + 1] &&
+        slot >= 0 &&
+        slot <= maxSlot &&
+        !used.has(slot) &&
+        isOffbeat(slot),
+      );
+      if (next === undefined) continue;
+      used.delete(slots[i]);
+      slots[i] = next;
+      used.add(next);
+      have++;
+    }
+  }
+  return slots;
+}
 export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
   return counts.map((total,i) => {
     const track = tracks[i] ?? full;
@@ -331,17 +379,25 @@ export function buildLevels(full: Song, tracks: (Track|null)[] = []): Song[] {
       notes.length=0;
     }
     if (!(bpm>=90 && bpm<=180 && Number.isFinite(offset))) throw Error("Invalid track timing");
-    // Spread attacks over whole beats, filling offbeats only as needed.
-    const chords = [0,0,0,0,0,2,4,6,8,10][i];
+    // Levels 1-2 stay on whole beats when they fit. Later levels add offbeats,
+    // then half or quarter steps if the track needs a denser grid.
+    const chords = chordCounts[i];
     const attacks = total-chords;
     const first = Math.ceil((1.65-offset)*bpm/60);
     const last = Math.floor((19.6-offset)*bpm/60);
     const span = last-first;
+    let div = 1;
+    if (i >= 2) div = 2;
+    while (span * div < attacks - 1 && div < 4) div *= 2;
+    if (!i) div = span >= attacks - 1 ? 1 : 2;
+    const placed = i < 2 ? null : placeSlots(attacks, span * div, div, offbeatRatios[i]);
     const phrase = "LRDURULDURLDLURD";
     let previous="";
     for(let j=0;j<attacks;j++){
       const pos = j*span/(attacks-1);
-      const beat = first + (span>=attacks-1 ? Math.round(pos) : Math.round(pos*2)/2);
+      const beat = placed
+        ? first + placed[j] / div
+        : first + (span>=attacks-1 ? Math.round(pos) : Math.round(pos*2)/2);
       let k=j+i;
       while(previous.includes(phrase[k%phrase.length])) k++;
       let key=phrase[k%phrase.length];
