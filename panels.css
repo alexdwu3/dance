@@ -177,12 +177,6 @@ article .bio h2 {
 .experience section:last-child { padding-bottom:0 }
 .experience section + section h3 { font-size:1.32em }
 .experience section + section p { font-size:.94em }
-dialog:has(.gallery) {
-  width: min(1480px, 96vw);
-  height: 96dvh;
-  max-height: 96dvh;
-  --pad: clamp(14px, 2vw, 28px);
-}
 .gallery {
   display: grid;
   gap: 10px;
@@ -201,7 +195,7 @@ dialog:has(.gallery) {
 .gallery button:hover img { scale:1.04 }
 @media(min-width:801px) {
   .gallery-hero {
-    grid-template-columns: minmax(0, 1.81fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.825fr) minmax(0, 1fr);
     grid-template-rows: auto auto;
   }
   .gallery-hero button:first-child { grid-row: 1 / 3; height: 100%; aspect-ratio: auto }
