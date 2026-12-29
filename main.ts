@@ -72,7 +72,7 @@ viewer.onkeydown = (event) => {
 };
 function openPage(i: number) {
   el("recap").hidden = true;
-  article.innerHTML = (i === 0 ? "" : "<h2>" + labels[i] + "</h2>") + pages[i];
+  article.innerHTML = (i === 0 || i === 3 ? "" : "<h2>" + labels[i] + "</h2>") + pages[i];
   article.querySelectorAll<HTMLButtonElement>("[data-photo]").forEach(button => {
     button.onclick = () => showPhoto(Number(button.dataset.photo));
   });

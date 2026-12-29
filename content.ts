@@ -17,17 +17,17 @@ const jobs = [
 ];
 
 export const photos = [
-  ["0", "Sunset on the beach"],
-  ["3", "Runners in the mist at Daytona"],
-  ["4", "Browsing a record store"],
-  ["5", "Ruby and Juju on a checkered rug"],
-  ["2", "Boats near the shore"],
-  ["6", "Ferris wheel at dusk"],
-  ["1", "Sunset over the ocean"],
-  ["7", "Crossing toward Chinese Hispanic Grocery at night"],
-  ["8", "Vintage lace gown reflected in an ornate gilt mirror"],
-  ["9", "Two friends walking at night sharing a grocery bag"],
-].map(([id,alt]) => ({src: `./gallery/${id}.webp`, alt}));
+  ["8", "Vintage lace gown reflected in an ornate gilt mirror", "0.86"],
+  ["7", "Crossing toward Chinese Hispanic Grocery at night", "1.3333"],
+  ["9", "Two friends walking at night sharing a grocery bag", "0.7495"],
+  ["4", "Browsing a record store", "1.4545"],
+  ["3", "Runners in the mist at Daytona", "1.6313"],
+  ["2", "Boats near the shore", "1.5083"],
+  ["5", "Ruby and Juju on a checkered rug", "0.75"],
+  ["6", "Ferris wheel at dusk", "1.3333"],
+  ["0", "Sunset on the beach", "1.5085"],
+  ["1", "Sunset over the ocean", "1.5083"],
+].map(([id, alt, ratio]) => ({src: `./gallery/${id}.webp`, alt, ratio}));
 
 export const pages = [
   `<div class="folio bio">
@@ -65,6 +65,15 @@ export const pages = [
     </section>
   </div>`,
   `<div class="folio gallery">
-    ${photos.map(({src,alt},i)=>`<button data-photo="${i}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`).join("")}
+    ${([
+      [0, 3, "gallery-hero"],
+      [3, 6, "gallery-band"],
+      [6, 8, "gallery-band"],
+      [8, 10, "gallery-band"],
+    ] as const).map(([start, end, group]) => `<div class="${group}">${
+      photos.slice(start, end).map(({src, alt, ratio}, offset) =>
+        `<button data-photo="${start + offset}" style="--ratio:${ratio}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
+      ).join("")
+    }</div>`).join("")}
   </div>`,
 ];
