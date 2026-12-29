@@ -30,6 +30,20 @@ export const photos = [
 
 const crateUrl = "https://alexdwu3.github.io/crate/";
 
+// Keep portraits paired and give occasional landscapes a row of their own.
+function galleryRows() {
+  const rows: string[] = [];
+  for (let start = 0; start < photos.length;) {
+    const wide = rows.length % 3 === 2 && Number(photos[start].ratio) >= 1.2;
+    const row = photos.slice(start, start + (wide ? 1 : 2));
+    rows.push(`<div class="gallery-band">${row.map(({src, alt, ratio}, offset) =>
+      `<button data-photo="${start + offset}" style="--ratio:${ratio}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
+    ).join("")}</div>`);
+    start += row.length;
+  }
+  return rows.join("");
+}
+
 export const pages = [
   `<div class="folio bio">
     <div>
@@ -71,18 +85,5 @@ export const pages = [
       <footer><button id="demo">Play Dance →</button> ${link("https://github.com/alexdwu3/dance","View source")}</footer>
     </section>
   </div>`,
-  `<div class="folio gallery">
-    ${([
-      [0, 1],
-      [1, 3],
-      [3, 5],
-      [5, 6],
-      [6, 8],
-      [8, 9],
-    ] as const).map(([start, end]) => `<div class="gallery-band">${
-      photos.slice(start, end).map(({src, alt, ratio}, offset) =>
-        `<button data-photo="${start + offset}" style="--ratio:${ratio}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
-      ).join("")
-    }</div>`).join("")}
-  </div>`,
+  `<div class="folio gallery">${galleryRows()}</div>`,
 ];
