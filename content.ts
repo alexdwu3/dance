@@ -67,7 +67,8 @@ export const pages = [
   `<div class="folio gallery">
     ${([
       [0, 3, "gallery-hero"],
-      [3, 6, "gallery-band"],
+      [3, 5, "gallery-band"],
+      [5, 6, "gallery-band"],
       [6, 8, "gallery-band"],
       [8, 10, "gallery-band"],
     ] as const).map(([start, end, group]) => `<div class="${group}">${
