@@ -70,7 +70,9 @@ viewer.onkeydown = (event) => {
   if (event.key === "ArrowLeft") showPhoto(photoIndex - 1);
   if (event.key === "ArrowRight") showPhoto(photoIndex + 1);
 };
-function openPage(i: number) {
+const sections = ["about", "experience", "projects", "gallery"];
+function openPage(i: number, push = true) {
+  if (push) history.pushState(null, "", "#" + sections[i]);
   el("recap").hidden = true;
   article.innerHTML = (i === 0 || i === 3 ? "" : "<h2>" + labels[i] + "</h2>") + pages[i];
   article.querySelectorAll<HTMLButtonElement>("[data-photo]").forEach(button => {
@@ -93,11 +95,22 @@ function openPage(i: number) {
   }
   if (i === 2)
     el("demo").onclick = () => {
+      history.replaceState(null, "", "#menu");
       dialog.close();
       dance();
     };
 }
-el("back").onclick = () => dialog.close();
+function backToMenu() {
+  if (sections.includes(location.hash.slice(1))) history.back();
+  else dialog.close();
+}
+el("back").onclick = backToMenu;
+dialog.addEventListener("cancel", event => {
+  if (sections.includes(location.hash.slice(1))) {
+    event.preventDefault();
+    backToMenu();
+  }
+});
 el("sound").onclick = () => {
   music.muted = !music.muted;
   music.volume();
@@ -168,7 +181,7 @@ function setPaused(next: boolean) {
   el("pause").textContent = paused ? "Resume" : "Pause";
   el("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
 }
-function finish(completed = false, error = false) {
+function stopRound() {
   seq++;
   active = false;
   paused = false;
@@ -176,12 +189,16 @@ function finish(completed = false, error = false) {
   el("pause").textContent = "Pause";
   el("pause").setAttribute("aria-label", "Pause");
   music.stop();
+}
+function finish(completed = false, error = false) {
+  stopRound();
   if (completed) round.miss(Infinity);
   if (testing) {
     parent.postMessage({type:"chart-result",message:error ? "Could not play this audio." :
       completed ? round.score.toLocaleString("en-US")+" ("+round.percentage+") · "+round.hits+"/"+round.notes.length+" hits · "+round.max+"× combo" : "Playtest stopped."},location.origin);
     return;
   }
+  if (!location.hash) history.pushState(null, "", "#menu");
   page("menu");
   el("recap").hidden = true;
   el("lanes").replaceChildren();
@@ -426,4 +443,32 @@ window.addEventListener("keydown", (e) => {
   )
     dance();
 });
+// Give a directly linked panel a menu entry so Back stays in the portfolio.
+function restorePortfolio() {
+  const section = sections.indexOf(location.hash.slice(1));
+  if (viewer.open) viewer.close();
+  if (dialog.open) dialog.close();
+  if (controls.open) controls.close();
+  if (!location.hash) {
+    if (active || el("dance").hasAttribute("aria-busy")) {
+      stopRound();
+      el("lanes").replaceChildren();
+      el("dance").removeAttribute("aria-busy");
+      el("chart-status").textContent = "";
+    }
+    page("intro");
+    return;
+  }
+  if (state() !== "menu") finish();
+  if (section >= 0) openPage(section, false);
+}
+if (!testing) {
+  const section = sections.indexOf(location.hash.slice(1));
+  if (section >= 0) {
+    history.replaceState(null, "", "#menu");
+    finish();
+    openPage(section);
+  } else if (location.hash === "#menu") finish();
+  window.addEventListener("popstate", restorePortfolio);
+}
 import("./glints").catch(() => {});

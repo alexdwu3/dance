@@ -1,12 +1,17 @@
 import "./panels.css";
+import featured from "./featured-song.json";
 
 export const labels = ["About Alex", "Experience & Résumé", "Projects", "Gallery"];
 const link = (href: string, name: string) =>
   `<a href="${href}" target="_blank" rel="noopener">${name} ↗</a>`;
 
+const favorite = [featured.artist, featured.title].map(encodeURIComponent);
+const trackName = [featured.title, featured.artist].join(" — ")
+  .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
 const jobs = [
   ["AT&T", "Jan 2024 – Present", "Senior Software Engineer",
-    "I lead a team of five engineers building tools that help developers ship software. Our Backstage and GitHub Actions templates standardized builds, security scans and artifact publishing for <strong>50% of AT&T applications.</strong>",
+    "I lead a team of five engineers building tools that help developers ship software. <strong>85% of AT&T applications</strong> use our modern developer platform. We use Backstage and GitHub Actions to standardize builds, security scans and artifact publishing.",
     "I launched a release portal that checks deployment policies and led the first rollout of a new CI/CD platform. This work earned <strong>two AT&T Connection Awards.</strong>"],
   ["AT&T", "Jul 2023 – Jan 2024", "Software Engineer",
     "I built an Angular interface that showed developers which artifacts violated policy, alongside scan results and code quality metrics."],
@@ -51,7 +56,9 @@ export const pages = [
       <h2>hey, i'm alex •ᴗ•</h2>
       <p>I'm a software engineer with a bunch of hobbies.</p>
       <p>In 2026, I started leading a team of five engineers, started DJing, ran a mile in under six minutes, and went to 45 shows and festivals.</p>
-      <p class="opening">I'm open to senior software engineering roles in NYC or remote.</p>
+      <div class="opening"><small>Current favorite</small>
+        ${link(`https://www.last.fm/music/${favorite[0]}/_/${favorite[1]}`, trackName)}
+      </div>
       <footer>${link("mailto:alexdwu3@gmail.com","Email")} ${link("https://github.com/alexdwu3","GitHub")} ${link("https://www.linkedin.com/in/alexdwu3/","LinkedIn")}</footer>
     </div>
     <figure><img src="./alex.webp" alt="Alex Wu" width="2048" height="1408" /></figure>

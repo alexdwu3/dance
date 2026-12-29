@@ -7,13 +7,27 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#060eb7" />
-    <title>Dance</title>
+    <title>Alexander Wu — Senior Software Engineer</title>
+    <meta name="description" content="Dance" />
+    <meta property="og:title" content="Alexander Wu — Senior Software Engineer" />
+    <meta property="og:description" content="Dance" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alexdwu3.github.io/dance/" />
+    <meta property="og:image" content="https://alexdwu3.github.io/dance/opening.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Alexander Wu’s blue and chrome Dance opening screen" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body data-page="intro">
     <div id="scene"></div>
     <canvas id="stars" aria-hidden="true"></canvas>
     <main>
       <section id="intro">
+        <header class="identity">
+          <div><b>Alexander Wu</b>Senior Software Engineer</div>
+          <a href="./Alexander_Wu_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
+        </header>
         <span id="chart-status" role="status"></span>
         <button id="dance" aria-label="Dance">
           <svg class="triangle" aria-hidden="true" viewBox="0 0 76 92"><path fill="currentColor" d="M3 3L74 46L3 89Z"/></svg>
@@ -35,8 +49,13 @@
         </div>
         <div id="profile">
           <h1>Alexander<br />Wu</h1>
-          <strong>Software Engineer</strong>
-          <span>Open to senior roles<br />in NYC or remote</span>
+          <strong>Senior Software Engineer</strong>
+          <span>NYC</span>
+          <nav aria-label="Contact">
+            <a href="mailto:alexdwu3@gmail.com">Email</a>
+            <a href="https://github.com/alexdwu3" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/alexdwu3/" target="_blank" rel="noopener">LinkedIn</a>
+          </nav>
         </div>
         <output id="recap" hidden></output>
       </div>
