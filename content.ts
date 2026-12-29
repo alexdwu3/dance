@@ -17,16 +17,15 @@ const jobs = [
 ];
 
 export const photos = [
-  ["8", "Vintage lace gown reflected in an ornate gilt mirror", "0.86"],
   ["7", "Crossing toward Chinese Hispanic Grocery at night", "1.3333"],
+  ["8", "Vintage lace gown reflected in an ornate gilt mirror", "0.86"],
   ["9", "Two friends walking at night sharing a grocery bag", "0.7495"],
   ["4", "Browsing a record store", "1.4545"],
+  ["5", "Ruby and Juju on a checkered rug", "0.75"],
   ["3", "Runners in the mist at Daytona", "1.6313"],
   ["2", "Boats near the shore", "1.5083"],
-  ["5", "Ruby and Juju on a checkered rug", "0.75"],
   ["6", "Ferris wheel at dusk", "1.3333"],
   ["0", "Sunset on the beach", "1.5085"],
-  ["1", "Sunset over the ocean", "1.5083"],
 ].map(([id, alt, ratio]) => ({src: `./gallery/${id}.webp`, alt, ratio}));
 
 const crateUrl = "https://alexdwu3.github.io/crate/";
@@ -74,12 +73,13 @@ export const pages = [
   </div>`,
   `<div class="folio gallery">
     ${([
-      [0, 3, "gallery-hero"],
-      [3, 5, "gallery-band"],
-      [5, 6, "gallery-band"],
-      [6, 8, "gallery-band"],
-      [8, 10, "gallery-band"],
-    ] as const).map(([start, end, group]) => `<div class="${group}">${
+      [0, 1],
+      [1, 3],
+      [3, 5],
+      [5, 6],
+      [6, 8],
+      [8, 9],
+    ] as const).map(([start, end]) => `<div class="gallery-band">${
       photos.slice(start, end).map(({src, alt, ratio}, offset) =>
         `<button data-photo="${start + offset}" style="--ratio:${ratio}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
       ).join("")
