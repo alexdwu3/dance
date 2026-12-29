@@ -243,54 +243,40 @@ article .bio h2 {
 .experience section:last-child { padding-bottom:0 }
 .experience section + section h3 { font-size:1.32em }
 .experience section + section p { font-size:.94em }
+dialog:has(.gallery) {
+  --pad: clamp(5px, .7vw, 10px);
+  width: 98vw;
+  max-height: 98dvh;
+  border-radius: 12px;
+}
+dialog:has(.gallery) #back { padding: 12px 18px }
 .gallery {
-  --gutter: clamp(10px, 2vw, 22px);
   display: grid;
-  gap: var(--gutter);
-  margin-top: var(--gutter);
+  gap: var(--pad);
+  margin-top: var(--pad);
 }
 .gallery-band {
   display: flex;
-  gap: var(--gutter);
-  align-items: center;
   min-width: 0;
+  gap: var(--pad);
+  aspect-ratio: var(--row-ratio);
+  width: 100%;
 }
 .gallery button {
-  flex: var(--ratio) 1 0;
+  position: relative;
   min-width: 0;
-  aspect-ratio: var(--ratio);
-  border-radius: 4px;
+  flex: var(--share, 1) 1 0;
   overflow: hidden;
-  box-shadow: 0 8px 18px #00032e55;
-  transition: transform .25s;
+  cursor: zoom-in;
 }
-.gallery img { display:block; width:100%; height:100%; object-fit:cover; cursor:zoom-in }
-/* Alternate the smaller print and stagger the top edges. */
-.gallery-band:nth-child(odd) button:last-child:not(:only-child),
-.gallery-band:nth-child(even) button:first-child:not(:only-child) {
-  flex-grow: calc(var(--ratio) * .8);
-  align-self: flex-end;
-  margin-bottom: 2%;
+.gallery img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.gallery-band:nth-child(3n + 2) { margin-inline: 4% 0 }
-.gallery-band:nth-child(3n) { margin-inline: 0 4% }
-.gallery-band:nth-child(3n) button:first-child:not(:only-child) {
-  rotate: -3deg;
-  outline: 4px solid #f6f4ea;
-  margin-inline: 2%;
-}
-.gallery-band button:only-child {
-  max-width: min(100%, calc(var(--ratio) * 76%));
-  margin-inline: auto;
-}
-.gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .gallery button:hover { transform: translateY(-4px) scale(1.025) }
-}
-@media(max-width:600px) {
-  .gallery-band:nth-child(3n + 2) { margin-inline:0 }
-  .gallery-band:nth-child(3n) button:first-child:not(:only-child) { outline-width:2px }
-}
+.gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px }
 #viewer { width:min(96vw,1150px); padding:12px; background:#030530 }
 #viewer nav { display:flex; align-items:center; gap:8px }
 #viewer button { min-width:44px; min-height:44px; font-size:20px }
