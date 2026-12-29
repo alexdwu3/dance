@@ -29,7 +29,7 @@ dialog:has(.folio) #back::after {
   background: center/contain no-repeat url(./arrow.webp);
 }
 dialog:has(.experience) #back::after { rotate:-90deg }
-dialog:has(.projects) #back::after { rotate:90deg }
+
 dialog:has(.gallery) #back::after { rotate:180deg }
 article:has(.folio) h2 {
   font-size: min(9vw,64px);
@@ -56,30 +56,129 @@ article:has(.experience) h2 { font-size:min(6.3vw,46px) }
 .folio strong { color:white }
 .folio a,.folio #demo { font-weight:700; font-style:italic; padding:0; text-underline-offset:4px }
 .folio footer { gap:12px 24px }
-.projects section { border-top:var(--rule); padding:24px 0 }
-.projects section:last-child { padding-bottom:0 }
-dialog:has(.projects) { width:min(1120px,96vw) }
-article:has(.projects) h2 { font-size:clamp(32px,5vw,48px); margin-bottom:16px }
-.projects .project-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px 16px;
+dialog:has(.projects) {
+  width:min(1200px,94vw);
+  padding:16px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
 }
-.projects p { max-width:76ch; margin-top:8px }
-.projects iframe {
-  display:block;
-  width:100%;
-  height:clamp(440px,60dvh,720px);
+dialog:has(.projects)::backdrop {
+  background:#030550ad;
+  backdrop-filter:blur(22px);
+}
+dialog:has(.projects) #back {
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:auto;
+  margin:0;
+  padding:12px 18px;
+  border-radius:24px;
+  background:#10157399;
   border:var(--rule);
-  border-radius:14px;
-  background:#fff;
+}
+dialog:has(.projects) #back::after { display:none }
+dialog article:has(.projects) h2 {
+  margin:0 0 clamp(22px,4vh,42px);
+  font-size:clamp(26px,5.6vw,70px);
+  line-height:1.35;
+}
+.projects {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(28px,4vw,60px);
+  font-size:clamp(16px,1.4vw,18px);
+}
+.projects section { display:flex; flex-direction:column; position:relative }
+.project-preview {
+  aspect-ratio:16/9;
+  position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  background:#e6e4dc;
+  box-shadow:0 12px 30px #01033444;
+  margin-bottom:22px;
+}
+.projects iframe {
+  position:absolute;
+  inset:0;
+  display:block;
+  pointer-events:none;
+  border:0;
+  transform-origin:0 0;
+}
+.projects small { margin:6px 0 0; letter-spacing:.035em; text-transform:none }
+.projects p { margin:12px 0 22px }
+.projects footer { margin-top:auto; align-items:center }
+.projects footer > :first-child, .projects #demo {
+  color:var(--accent);
+  text-decoration:none;
+}
+.projects footer > :first-child::after {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  aspect-ratio:16/9;
+  border-radius:16px;
+  box-shadow:inset 0 0 0 1px #fff5;
+}
+.projects footer > :first-child:is(:hover,:focus-visible)::after {
+  outline:2px solid var(--accent);
+  outline-offset:4px;
+}
+.dance-preview {
+  container-type:inline-size;
+  background:linear-gradient(#0716ed66,#05065966),center/cover url(./metal.webp);
+  display:grid;
+  place-items:center;
+}
+.dance-preview span {
+  position:absolute;
+  width:9cqw;
+  aspect-ratio:1;
+  rotate:var(--angle);
+}
+.dance-preview span:nth-child(even) { --reach:-238%; --start:-142% }
+.dance-preview span::before,.dance-preview span::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:center/contain no-repeat url(./arrow.webp);
+  transform:translateY(var(--reach,-185%));
+}
+.dance-preview span::after {
+  background-image:url(./arrow-note.webp);
+  animation:travel 2s linear var(--delay) infinite;
+}
+.dance-preview b {
+  font:400 3.4cqw Bungee;
+  color:var(--accent);
+  transform:skew(-10deg);
+  text-shadow:0 2px 4px #020335;
+  animation:hit-preview .5s ease-out infinite;
+}
+@keyframes travel {
+  0%,50% { opacity:0; transform:translateY(var(--start,-80%)) }
+  62%,99% { opacity:1 }
+  100% { opacity:0; transform:translateY(var(--reach,-185%)) }
+}
+@keyframes hit-preview {
+  from { scale:1.15 }
+  to { scale:1 }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dance-preview span::after { display:none }
+  .dance-preview b { animation:none }
+}
+@media(max-width:760px) {
+  .projects { grid-template-columns:minmax(0,1fr); gap:38px }
+  dialog:has(.projects) { padding:12px 8px 32px }
+  dialog:has(.projects) #back { top:12px; right:8px; padding:10px 12px }
+  .project-preview { margin-bottom:16px }
 }
 @media(max-width:550px) {
-  dialog:has(.projects) { --pad:14px }
-  .projects section { padding-block:16px }
-  .projects iframe { height:clamp(620px,75dvh,720px) }
   .folio footer { gap:12px 18px }
   dialog:has(.folio) #back { padding-block:12px }
 }

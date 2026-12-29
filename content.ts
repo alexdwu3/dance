@@ -52,20 +52,24 @@ export const pages = [
   </div>`,
   `<div class="folio projects">
     <section>
-      <div class="project-heading">
-        <h3>Crate</h3>
-        ${link(crateUrl, "Open Crate")}
+      <div class="project-preview">
+        <iframe src="${crateUrl}" inert tabindex="-1" aria-hidden="true" title="Crate preview" width="1280" height="720"></iframe>
       </div>
-      <p>Find your most-played Spotify tracks in music stores and organize Rekordbox playlists. Your library stays in your browser.</p>
-      <iframe src="${crateUrl}" title="Crate — music discovery and DJ preparation"></iframe>
+      <h3>Crate</h3>
+      <small>JavaScript · Spotify · Rekordbox</small>
+      <p>Find your most-played Spotify tracks in music stores and build Rekordbox playlists. Your library stays in your browser.</p>
+      <footer>${link(crateUrl, "Open Crate")}</footer>
     </section>
     <section>
-      <div class="project-heading">
-        <h3>Dance</h3>
-        ${link("https://github.com/alexdwu3/dance","View source")}
+      <div class="project-preview dance-preview" aria-hidden="true">
+        ${[0, 90, 180, 270].map((angle,i) =>
+          `<span style="--angle:${angle}deg; --delay:${-i * .5}s"></span>`).join("")}
+        <b>Perfect</b>
       </div>
-      <p>I built this rhythm game in TypeScript using the Web Audio clock to keep notes in sync. Its level editor lets me change patterns and playtest them.</p>
-      <button id="demo">Play Dance →</button>
+      <h3>Dance</h3>
+      <small>TypeScript · Web Audio · Three.js</small>
+      <p>Hit the arrows to the beat, then explore my portfolio. I built a level editor to map out the notes and playtest each track.</p>
+      <footer><button id="demo">Play Dance →</button> ${link("https://github.com/alexdwu3/dance","View source")}</footer>
     </section>
   </div>`,
   `<div class="folio gallery">

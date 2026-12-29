@@ -81,8 +81,15 @@ function openPage(i: number) {
   dialog.scrollTop = 0;
   const preview = article.querySelector("iframe");
   if (preview) {
-    // Stop the embedded app when the shared dialog is hidden.
-    dialog.addEventListener("close", () => preview.remove(), { once: true });
+    // Keep the entire desktop landing page visible at any card width.
+    const resize = new ResizeObserver(([entry]) => {
+      preview.style.transform = `scale(${entry.contentRect.width / Number(preview.width)})`;
+    });
+    resize.observe(preview.parentElement!);
+    dialog.addEventListener("close", () => {
+      resize.disconnect();
+      preview.remove();
+    }, { once: true });
   }
   if (i === 2)
     el("demo").onclick = () => {
