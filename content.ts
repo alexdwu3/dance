@@ -36,8 +36,9 @@ function galleryRows() {
   for (let start = 0; start < photos.length;) {
     const wide = rows.length % 3 === 2 && Number(photos[start].ratio) >= 1.2;
     const row = photos.slice(start, start + (wide ? 1 : 2));
-    rows.push(`<div class="gallery-band">${row.map(({src, alt, ratio}, offset) =>
-      `<button data-photo="${start + offset}" style="--ratio:${ratio}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
+    const total = row.reduce((sum, photo) => sum + Number(photo.ratio), 0);
+    rows.push(`<div class="gallery-band" style="--row-ratio:${total}">${row.map(({src, alt, ratio}, offset) =>
+      `<button data-photo="${start + offset}" style="--ratio:${ratio};--share:${Number(ratio) / total >= 0.6 ? 2 : 1}"><img src="${src}" alt="${alt}" loading="lazy" /></button>`
     ).join("")}</div>`);
     start += row.length;
   }
