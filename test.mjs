@@ -96,10 +96,10 @@ import tracks from "./tracks.json" with {type:"json"};
 assert.equal(tracks.length,10);
 assert.equal(tracks[0].title, "Into the Groove");
 assert.equal(tracks[0].artist, "Madonna");
-assert.equal(tracks[1].title, "KLK");
-assert.equal(tracks[1].artist, "Arca feat. ROSALÍA");
-assert.equal(tracks[1].bpm, 98);
-assert.equal(tracks[1].offset, 0.36);
+assert.equal(tracks[1].title, "Butterflies (feat. Jordana)");
+assert.equal(tracks[1].artist, "TV Girl & George Clanton");
+assert.equal(tracks[1].bpm, 125);
+assert.equal(tracks[1].offset, 0.28);
 assert.match(tracks[1].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
 assert.equal(tracks[4].title, "Music and Me");
 assert.equal(tracks[4].artist, "fakemink");
@@ -269,16 +269,16 @@ for (const [i, base] of designed.entries()){
   }
 }
 assert.equal(existsSync(new URL("./charts/level-2.json", import.meta.url)), false);
-const klk = designed[1];
-assert.equal(klk.title, "KLK");
-assert.equal(klk.artist, "Arca feat. ROSALÍA");
-assert.equal(klk.duration, 30);
-assert.equal(klk.bpm, 98);
-assert.equal(klk.offset, 0.36);
-assert.equal(new Round(klk).notes.length, 35);
-assert.ok(klk.notes.every(([beat]) => Number.isInteger(beat)));
-assert.ok(lastNoteTime(klk) > 28.5);
-assert.equal(playClean(klk).score, 35000);
+const butterflies = designed[1];
+assert.equal(butterflies.title, "Butterflies (feat. Jordana)");
+assert.equal(butterflies.artist, "TV Girl & George Clanton");
+assert.equal(butterflies.duration, 30);
+assert.equal(butterflies.bpm, 125);
+assert.equal(butterflies.offset, 0.28);
+assert.equal(new Round(butterflies).notes.length, 31);
+assert.ok(butterflies.notes.every(([beat]) => Number.isInteger(beat)));
+assert.ok(lastNoteTime(butterflies) > 28.5);
+assert.equal(playClean(butterflies).score, 31000);
 const musicAndMe = JSON.parse(readFileSync(new URL("./charts/level-5.json", import.meta.url), "utf8"));
 assert.equal(musicAndMe.level, 5);
 assert.equal(musicAndMe.title, "Music and Me");
@@ -354,7 +354,7 @@ assert.deepEqual(perfect.taps, [
   {time:29.346389,key:"U"},
 ]);
 assert.match(tracks[0].audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
-console.log("Level 2 uses the built-in KLK chart. Persisted On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
+console.log("Level 2 uses the built-in Butterflies chart. Persisted On Your Mind, Music and Me, and perfect charts keep Alex's taps.");
 const intoTheGroove = JSON.parse(readFileSync(new URL("./charts/level-1.json", import.meta.url), "utf8"));
 assert.equal(intoTheGroove.level, 1);
 assert.equal(intoTheGroove.title, "Into the Groove");
