@@ -177,22 +177,36 @@ article .bio h2 {
 .experience section:last-child { padding-bottom:0 }
 .experience section + section h3 { font-size:1.32em }
 .experience section + section p { font-size:.94em }
-.gallery {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
+dialog:has(.gallery) {
+  width: min(1480px, 96vw);
+  height: 96dvh;
+  max-height: 96dvh;
+  --pad: clamp(14px, 2vw, 28px);
 }
-.gallery button { border-radius:12px; overflow:hidden; aspect-ratio:1.5; cursor:zoom-in }
+.gallery {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.gallery-hero,
+.gallery-band { display: grid; gap: 10px; min-width: 0 }
+.gallery button {
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+}
 .gallery img { display:block; width:100%; height:100%; object-fit:cover; transition:scale .25s }
 .gallery button:hover img { scale:1.04 }
-@media(min-width:601px) {
-  .gallery button:nth-child(4) { grid-area:3/2/5/3; aspect-ratio:auto; position:relative }
-  .gallery button:nth-child(4) img { position:absolute; inset:0 }
-  .gallery button:nth-child(8) { grid-column:1/-1; aspect-ratio:4/3 }
-  .gallery button:nth-child(9),
-  .gallery button:nth-child(10) { aspect-ratio:auto; align-self:start }
-  .gallery button:nth-child(9) img,
-  .gallery button:nth-child(10) img { height:auto }
+@media(min-width:801px) {
+  .gallery-hero {
+    grid-template-columns: minmax(0, 1.81fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .gallery-hero button:first-child { grid-row: 1 / 3; height: 100%; aspect-ratio: auto }
+  .gallery-band { display: flex }
+  .gallery-band button { flex: var(--ratio) 1 0; height: auto }
 }
 #viewer { width:min(96vw,1150px); padding:12px; background:#030530 }
 #viewer nav { display:flex; align-items:center; gap:8px }
@@ -202,7 +216,7 @@ article .bio h2 {
 @media(max-width:600px) {
   .bio { display:block; margin-top:20px }
   .bio figure { margin-top:22px; aspect-ratio:1 }
-  .gallery { display:flex; flex-direction:column }
+  .gallery, .gallery-hero, .gallery-band { display:flex; flex-direction:column }
   .gallery button { aspect-ratio:auto }
   .gallery img { height:auto; min-height:120px }
   .experience footer { gap:12px }
