@@ -58,61 +58,28 @@ article:has(.experience) h2 { font-size:min(6.3vw,46px) }
 .folio footer { gap:12px 24px }
 .projects section { border-top:var(--rule); padding:24px 0 }
 .projects section:last-child { padding-bottom:0 }
-.projects section {
-  display:grid;
-  grid-template-columns:26% minmax(0,1fr);
-  gap:clamp(16px,3vw,30px);
+dialog:has(.projects) { width:min(1120px,96vw) }
+article:has(.projects) h2 { font-size:clamp(32px,5vw,48px); margin-bottom:16px }
+.projects .project-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 16px;
 }
-.cover {
-  aspect-ratio:1;
-  position:relative;
-  overflow:hidden;
-  align-self:start;
-  border-radius:10px;
-  box-shadow:inset 0 0 0 1px #fff4;
-}
-.cover b {
-  position:absolute;
-  bottom:6%;
-  left:7%;
-  z-index:1;
-  font:italic 700 clamp(18px,4vw,34px)/1 "Chakra Petch";
-  letter-spacing:-.055em;
-}
-.crate { background:linear-gradient(115deg,#fe9851,#ff4725) }
-.crate::before {
-  content:"";
-  position:absolute;
-  inset:6% 7% 8%;
-  border-radius:50%;
-  background:radial-gradient(circle,#161616 2%,#ffdf96 2% 20%,transparent 20%),
-    repeating-radial-gradient(#0003 0 1px,transparent 1px 3px),
-    conic-gradient(#13151a,#575454,#10131b,#070810,#42444f,#121214);
-}
-.crate::after {
-  content:"";
-  position:absolute;
-  inset:62% -10% -40%;
-  background:#db3515;
-  rotate:-9deg;
-  border-top:3px solid #ffa470;
-}
-.rhythm { background:center/cover url(./metal.webp),#1020f5 }
-.rhythm::before {
-  content:"";
-  position:absolute;
-  inset:15% 24% 33%;
-  background:center/contain no-repeat url(./arrow.webp);
-  rotate:40deg;
+.projects p { max-width:76ch; margin-top:8px }
+.projects iframe {
+  display:block;
+  width:100%;
+  height:clamp(440px,60dvh,720px);
+  border:var(--rule);
+  border-radius:14px;
+  background:#fff;
 }
 @media(max-width:550px) {
-  .projects section { grid-template-columns:25% 1fr; gap:0 16px; align-items:center }
-  .projects section > div:last-child { display:contents }
-  .projects small,.projects h3 { grid-column:2 }
-  .projects small { align-self:end; margin-bottom:4px }
-  .projects h3 { align-self:start }
-  .cover { grid-row:1/3 }
-  .projects p,.projects a,.projects footer { grid-column:1/-1 }
+  dialog:has(.projects) { --pad:14px }
+  .projects section { padding-block:16px }
+  .projects iframe { height:clamp(620px,75dvh,720px) }
   .folio footer { gap:12px 18px }
   dialog:has(.folio) #back { padding-block:12px }
 }

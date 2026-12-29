@@ -79,6 +79,11 @@ function openPage(i: number) {
   dialog.setAttribute("aria-label", labels[i]);
   dialog.showModal();
   dialog.scrollTop = 0;
+  const preview = article.querySelector("iframe");
+  if (preview) {
+    // Stop the embedded app when the shared dialog is hidden.
+    dialog.addEventListener("close", () => preview.remove(), { once: true });
+  }
   if (i === 2)
     el("demo").onclick = () => {
       dialog.close();
